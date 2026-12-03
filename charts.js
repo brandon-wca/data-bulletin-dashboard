@@ -547,13 +547,13 @@ var CMAP_WORDS = {
   measure: "Measure",
   countywide: "County-wide trends (no map)",
   filter: "Filter",
-  addFilter: "Add a filter…",
+  addFilter: "+ Add a filter",
   line: "Line",
   everyLine: "All",
   mapBy: "Map by",
   year: "Year",
   compare: "Compare places",
-  compareNone: "Add a place…",
+  compareNone: "+ Compare places",
   compareMore: "Add or remove…",
   compareFull: "4 of 4 picked",
   compareRemove: "Remove",
@@ -5900,3 +5900,13 @@ function cmapDownloadPicture() {
   image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="' + svg.getAttribute("viewBox") + '" width="' + Math.round(mapW * sharp) +
               '" height="' + Math.round(mapH * sharp) + '">' + shapes + "</svg>");
 }
+
+function initSources() {
+  var panel = document.getElementById("sources");
+  var opener = document.getElementById("sources-open");
+  if (!panel || !opener || !panel.showModal) return;
+  opener.addEventListener("click", function () { panel.showModal(); });
+  panel.querySelector(".sources-close").addEventListener("click", function () { panel.close(); });
+  panel.addEventListener("click", function (e) { if (e.target === panel) panel.close(); });
+}
+initSources();

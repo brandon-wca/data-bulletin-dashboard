@@ -19,9 +19,200 @@
   <div class="banner-inner">
     <img class="banner-logo" src="resources/brand/wca-logo-white.svg" alt="Westchester Children's Association">
     <p class="banner-title">Children By the Numbers <em>2026 Data Bulletin</em></p>
-    <a class="banner-link" href="https://wca4kids.org/wp-content/uploads/2026/10/WCA-Data-Bulletin-2026.pdf" target="_blank" rel="noopener"><span class="long">The </span>PDF<span class="long"> report</span></a>
+    <div class="banner-actions">
+      <button type="button" class="banner-link" id="sources-open" aria-haspopup="dialog" aria-controls="sources">Sources</button>
+      <a class="banner-link" href="https://wca4kids.org/wp-content/uploads/2026/10/WCA-Data-Bulletin-2026.pdf" target="_blank" rel="noopener"><span class="long">The </span>PDF<span class="long"> report</span></a>
+    </div>
   </div>
 </header>
+
+<dialog class="sources" id="sources" aria-labelledby="sources-title">
+  <div class="sources-head">
+    <h2 id="sources-title">Sources</h2>
+    <button type="button" class="sources-close" aria-label="Close sources">&times;</button>
+  </div>
+  <div class="sources-body">
+      <p>
+        <strong>Source.</strong> Every number on this page comes from the publishers named under each chart
+        (the U.S. Census Bureau's American Community Survey, the New York State Education Department, the Child Care
+        Council of Westchester and the others), rebuilt by WCA from the publishers' own files and checked against the
+        2026 Data Bulletin.
+      </p>
+      <p>
+        <strong>Estimates.</strong> Census figures are survey estimates with a margin of error; small
+        places and small groups have wide margins, and a one-year change inside the margin is not a real change.
+      </p>
+      <p>
+        <strong>Rounding and definitions.</strong> Rates round half up. Where "Westchester" means the school
+        districts added together rather than the county as a whole, the chart's source line says so.
+      </p>
+      <details>
+        <summary>Chapter 1, chart by chart</summary>
+        <ul>
+          <li><strong>Population and race (pages 1.3 and 1.4).</strong> One-year estimates from the American
+            Community Survey. "Low income" means a family income below twice the federal poverty level, among the children
+            and youth whose income the survey measured. The race and ethnicity groups overlap: Hispanic or Latino residents
+            can be of any race, and are also counted in the Asian, Black and Multiracial groups; "White" leaves them out.</li>
+          <li><strong>Births and young children (1.5).</strong> Births are to Westchester residents, wherever
+            the baby was born. The Census Bureau published no standard one-year estimates for 2020, so the line of children
+            under 5 skips that year.</li>
+          <li><strong>Family income (1.7, 1.10, 1.11).</strong> The median income of families with their own
+            children under 18, in each year's dollars (not adjusted for inflation). Page 1.11's "annual income for a family"
+            is the median of all families. The ALICE Household Survival Budget is United For ALICE's estimate of what the
+            basics cost a household of that size in Westchester.</li>
+          <li><strong>Family composition (1.8).</strong> Shares of families with children under 18, not of
+            children. One-year estimates where the Census Bureau publishes them; five-year estimates, marked *, for the
+            smaller groups. Hover over a bar for its margin of error.</li>
+          <li><strong>Poverty rates (1.9).</strong> One-year estimates. A dagger (†) marks a rate whose margin
+            of error is large next to the rate itself; a change between two such rates may not be a real change.</li>
+          <li><strong>Rent (1.10, 1.11).</strong> Zillow's Observed Rent Index for Westchester County: the
+            typical asking rent of homes listed for rent, in January of each year. Zillow revises all its past figures every
+            month, so every rent here comes from one release, that of
+            <span data-fill="charts.s1_10_rent_and_child_care.rent_release" data-format="raw"></span>. Its file starts in
+            January 2015, so January 2015 stands in for 2014.</li>
+          <li><strong>Child care (1.10, 1.11).</strong> The Child Care Council of Westchester's average
+            monthly cost of care for an infant at a child care center.</li>
+          <li><strong>Prices and inflation (1.11, 1.12).</strong> Each year's price is the average of its
+            months, across U.S. cities (Bureau of Labor Statistics). Electricity is 600 kWh at the average price per kWh.
+            Gasoline is New York State's average for all grades (Energy Information Administration). "Most current" is the
+            latest month on file. Inflation is the Consumer Price Index against the same month a year earlier; October 2025
+            was never published.</li>
+          <li><strong>Other signs of distress (1.13).</strong> Food insecurity and poverty are Feeding
+            America's estimates for eight communities. SNAP recipients are the people receiving benefits each July. The
+            premium is KFF's benchmark for the health insurance marketplace: the second-lowest-cost silver plan for a
+            40-year-old, per month.</li>
+          <li><strong>Homeless children (1.14).</strong> The school count (NYSED, through NYS-TEACHS) is every
+            student identified as homeless at any time in a school year, including families doubled up with others. HUD's
+            count is the children under 18 found on one night in January, in shelters or unsheltered; its 2021 count was a
+            partial one.</li>
+          <li><strong>Credit card debt (1.16).</strong> The average credit card balance per person with a
+            credit report in New York State, in the last quarter of each year, in that year's dollars (Federal Reserve Bank
+            of New York).</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Chapter 2, chart by chart</summary>
+        <ul>
+          <li><strong>Infant care (pages 2.3 and 2.4).</strong> The Child Care Council of Westchester's
+            average monthly cost of care for one infant at a child care center, in each year's dollars (not adjusted for
+            inflation). The Council published no figure for
+            <span data-fill="charts.s2_3_infant_care_cost.missing_years.0" data-format="raw"></span>. Page 2.4 sets a year of
+            that care (twelve months) against the median income of families with their own children under 18. The
+            <span data-fill="charts.s2_4_infant_care_share.benchmark_pct" data-format="pct0"></span> benchmark is the share of
+            income the U.S. Department of Health and Human Services calls affordable.</li>
+          <li><strong>Tax credits (2.5).</strong> Each amount is the most a family can receive, for the tax
+            year named. The amounts are the Bulletin's, from the sources named under the table; they are not in a data
+            table.</li>
+          <li><strong>Child care programs (2.6 to 2.8).</strong> The Child Care Assistance Program's income
+            limit is 85% of the state median income for a household of that size, in effect
+            <span data-fill="charts.s2_8_income_limits.effective" data-format="raw"></span>. The Westchester Works limit is
+            four times the federal poverty guideline. Limits are cut to whole dollars, never rounded up. The two families
+            on page 2.7 are worked examples: two parents with one infant in care at a center, at the
+            <span data-fill="charts.s2_7_two_families.year" data-format="raw"></span> cost. Page 2.8's scale starts at
+            $70,000, not at $0, as the Bulletin's does.</li>
+          <li><strong>Third grade (2.11).</strong> New York State's grade 3 tests in English language arts
+            and math, <span data-fill="charts.s2_11_third_grade.school_year" data-format="raw"></span>: the share of tested
+            students at level 3 or higher (proficient). Median family income is the American Community Survey's five-year
+            estimate (<span data-fill="charts.s2_11_third_grade.income_period" data-format="raw"></span>) for each school
+            district. The Census Bureau reports any median above $250,000 only as "$250,000 or more";
+            <span data-fill="charts.s2_11_third_grade.districts_at_the_ceiling" data-format="raw"></span> Westchester
+            districts are at that ceiling, Scarsdale among them.</li>
+          <li><strong>Head Start (2.13).</strong> Children enrolled at any time in the program year, from the
+            federal Program Information Report, for programs based in New York State. The report has no figures for
+            <span data-fill="charts.s2_13_head_start.missing_years.0" data-format="raw"></span>.</li>
+          <li><strong>Early Intervention and preschool special education (2.14, 2.16).</strong> Of the
+            children who left the program, the share functioning at the level expected for their age, in each of three
+            areas (federal indicators 3 and 7). Page 2.14 is Westchester County and page 2.16 is New York State; the years
+            are federal fiscal years. On page 2.16, the share evaluated on time is the share of children evaluated within
+            60 days of a parent's consent (indicator 11).</li>
+          <li><strong>Therapists (2.15).</strong> The average number of therapists providing Early
+            Intervention services in New York State each year: a count of people, most of them part-time, read from the
+            charts in The Children's Agenda's fact sheet. The scale starts at 11,500, not at 0, as the Bulletin's does.</li>
+          <li><strong>Pre-K (2.17).</strong> New York State Education Department counts for Westchester's
+            <span data-fill="charts.s2_17_universal_pre_k.districts" data-format="raw"></span> public school districts.
+            "Enrolled" four-year-olds are those served in any state-funded pre-K program (Universal Pre-K and the state's
+            other programs), each counted once. "Eligible" is the state's own estimate: 85% of kindergarten enrollment,
+            less the four-year-olds in full-day special education preschool. The trend counts three- and four-year-olds,
+            and its scale does not start at 0.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Chapter 3, chart by chart</summary>
+        <ul>
+          <li><strong>Poverty in four communities (page 3.3).</strong> Five-year estimates from the American Community
+            Survey (2020 to 2024) for children ages 5 to 17. The four communities are Yonkers, Mount Vernon, New Rochelle
+            and White Plains.</li>
+          <li><strong>Homeless students (3.4 to 3.7).</strong> Students the New York State Education Department counts as
+            homeless during a school year, including those doubled up, that is, sharing housing with another household for
+            economic reasons. Rates are per 1,000 students enrolled. The living situations and the rates by race and
+            ethnicity (3.5 and 3.6) are the districts' counts added together, from figures WCA obtained under the Freedom
+            of Information Law. Graduation (3.7) is the four-year August cohort of 2025, the students who entered grade 9
+            in 2021. School district boundaries are not municipal boundaries.</li>
+          <li><strong>Child abuse reports (3.9).</strong> The share of reports that were substantiated, from the Office of
+            Children and Family Services' county profiles.</li>
+          <li><strong>Domestic violence (3.10).</strong> Victims reported to police, by their relationship to the
+            offender (Division of Criminal Justice Services). The State Police changed how they count victims in 2024, so
+            their 2024 counts should not be compared with earlier years.</li>
+          <li><strong>Foster care (3.11).</strong> The share of all the days children spent in foster care that were spent
+            in each kind of placement (Office of Children and Family Services).</li>
+          <li><strong>Self-harm (3.12).</strong> Emergency department visits for self-harm in Westchester County in 2022,
+            by age, from the State Department of Health's Suicide and Self-Harm Dashboard.</li>
+          <li><strong>Weight (3.13).</strong> The share of students classified as overweight or obese in each school
+            district, 2024-25 (State Department of Health), with enrollment data from the State Education Department.</li>
+          <li><strong>Test scores (3.15 and 3.16).</strong> Grades 3 to 8 tests (level 3 or higher is proficient),
+            Regents exams and Advanced Placement exams (a score of 3 or higher), by school district. Results the State
+            Education Department does not publish because too few students were tested are left out, not counted as zero.
+            District figures show a pattern across districts, not the cause of any one student's result.</li>
+          <li><strong>Chronic absenteeism (3.17).</strong> Students in grades 1 to 12 who were chronically absent, from
+            the State Education Department's School Report Card data, for Westchester's public school districts combined.
+            Student groups overlap and cannot be added together.</li>
+          <li><strong>Suspensions (3.18).</strong> By race and ethnicity: students suspended at least once, in or out of
+            school, out of the year's enrollment, from counts WCA obtained under the Freedom of Information Law. By
+            district: the State Education Department's out-of-school suspension rates for 2023-24.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>Chapter 4, chart by chart</summary>
+        <ul>
+          <li><strong>Youth unemployment (pages 4.3 and 4.4).</strong> The unemployment rate of 20- to 24-year-olds, from
+            the American Community Survey (table B23001): one-year estimates for 2024 on page 4.3, five-year estimates by
+            gender on page 4.4. The survey's age groups do not separate 18- and 19-year-olds from 16- and 17-year-olds.</li>
+          <li><strong>Minimum wage and rent (4.5).</strong> An affordable rent is 30% of the gross income of a full-time
+            worker (2,080 hours a year) at Westchester's minimum wage. Rents are the federal Fair Market Rents for fiscal
+            year 2026. Earnings by age are average monthly earnings from the Census Bureau's Quarterly Workforce
+            Indicators, 2024.</li>
+          <li><strong>Education (4.7 and 4.8).</strong> Educational achievement is from the American Community Survey's
+            five-year microdata (2020 to 2024); the graduation rate is the State Education Department's for 2024-25.
+            Enrollment at SUNY Westchester Community College is the fall headcount of students taking courses for credit,
+            of all ages.</li>
+          <li><strong>Young adults and the justice system (4.9).</strong> Arrests are from the Division of Criminal
+            Justice Services for 2025; people in state custody are counted on March 31, 2026, by the county where they were
+            indicted (Department of Corrections and Community Supervision). Adult arrests are arrests of people 18 and
+            older.</li>
+          <li><strong>Disconnected youth (4.10).</strong> Young people ages 16 to 24 who are neither working nor in school,
+            from the American Community Survey's five-year microdata. Hispanic residents can be of any race, so the groups
+            overlap. The Census Bureau changed how it codes race in 2020, so compare race groups across the two periods
+            with caution.</li>
+        </ul>
+      </details>
+      <details>
+        <summary>The Community Map &amp; Data Explorer</summary>
+        <p>
+          The map shows Westchester's municipalities or its public school districts, whichever a measure is
+          published for. Each municipality is one piece of the county's map: a city, a village, or a town. Census numbers
+          are survey estimates: point at any of them to see its likely range (the estimate plus and minus the Census
+          Bureau's margin of error), and note that each five-year estimate describes its whole period. For the part of a
+          town that lies outside its villages (in Cortlandt, Eastchester, Greenburgh, Mamaroneck, Mount Pleasant and
+          Ossining) the Census Bureau publishes no number of its own. There the map shows a WCA estimate, marked "est.":
+          the whole town's count minus its villages' counts. Three of these (Mamaroneck, Mount Pleasant and Ossining)
+          are rougher, because one of their villages lies in two towns and had to be divided. A median cannot be worked
+          out that way, so for a median those areas show the whole town's figure, marked "town-wide". The map's colors
+          split each measure's numbers into up to five steps. A measure listed under "County-wide trends" has one number
+          for all of Westchester and is drawn as a line over time. Each measure's source is named under its chart.
+        </p>
+      </details>
+  </div>
+</dialog>
 
 <div class="page" id="main">
 
@@ -2204,20 +2395,19 @@
   </section>
 
   <section class="chapter" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div class="chapter-cover cmap-cover">
-      <div class="cover-band">
-        <div>
-          <div class="kicker">Westchester, community by community</div>
-          <h2>Community Map &amp; Data Explorer</h2>
-        </div>
-      </div>
-    </div>
-
     <div class="cmap" id="community-map">
       <div class="cmap-controls" id="cmap-top">
-        <div class="cmap-subjects" id="cmap-subjects" role="group" aria-label="Category"></div>
-        <div class="cmap-fields" id="cmap-fields"></div>
-        <p class="cmap-said" id="cmap-said" role="status" hidden></p>
+        <div class="cmap-band">
+          <div class="cmap-head">
+            <div class="kicker">Westchester, community by community</div>
+            <h2>Community Map &amp; Data Explorer</h2>
+          </div>
+          <div class="cmap-subjects" id="cmap-subjects" role="group" aria-label="Category"></div>
+        </div>
+        <div class="cmap-strip">
+          <div class="cmap-fields" id="cmap-fields"></div>
+          <p class="cmap-said" id="cmap-said" role="status" hidden></p>
+        </div>
       </div>
 
       <article class="cmap-card" id="cmap-card">
@@ -2263,178 +2453,6 @@
     </div>
   </section>
 
-  <section class="about" id="about">
-    <h2>About the data</h2>
-    <p>
-      <strong>Source.</strong> Every number on this page comes from the publishers named under each chart
-      (the U.S. Census Bureau's American Community Survey, the New York State Education Department, the Child Care
-      Council of Westchester and the others), rebuilt by WCA from the publishers' own files and checked against the
-      2026 Data Bulletin.
-    </p>
-    <p>
-      <strong>Estimates.</strong> Census figures are survey estimates with a margin of error; small
-      places and small groups have wide margins, and a one-year change inside the margin is not a real change.
-    </p>
-    <p>
-      <strong>Rounding and definitions.</strong> Rates round half up. Where "Westchester" means the school
-      districts added together rather than the county as a whole, the chart's source line says so.
-    </p>
-    <h3>Chapter 1, chart by chart</h3>
-    <ul>
-      <li><strong>Population and race (pages 1.3 and 1.4).</strong> One-year estimates from the American
-        Community Survey. "Low income" means a family income below twice the federal poverty level, among the children
-        and youth whose income the survey measured. The race and ethnicity groups overlap: Hispanic or Latino residents
-        can be of any race, and are also counted in the Asian, Black and Multiracial groups; "White" leaves them out.</li>
-      <li><strong>Births and young children (1.5).</strong> Births are to Westchester residents, wherever
-        the baby was born. The Census Bureau published no standard one-year estimates for 2020, so the line of children
-        under 5 skips that year.</li>
-      <li><strong>Family income (1.7, 1.10, 1.11).</strong> The median income of families with their own
-        children under 18, in each year's dollars (not adjusted for inflation). Page 1.11's "annual income for a family"
-        is the median of all families. The ALICE Household Survival Budget is United For ALICE's estimate of what the
-        basics cost a household of that size in Westchester.</li>
-      <li><strong>Family composition (1.8).</strong> Shares of families with children under 18, not of
-        children. One-year estimates where the Census Bureau publishes them; five-year estimates, marked *, for the
-        smaller groups. Hover over a bar for its margin of error.</li>
-      <li><strong>Poverty rates (1.9).</strong> One-year estimates. A dagger (†) marks a rate whose margin
-        of error is large next to the rate itself; a change between two such rates may not be a real change.</li>
-      <li><strong>Rent (1.10, 1.11).</strong> Zillow's Observed Rent Index for Westchester County: the
-        typical asking rent of homes listed for rent, in January of each year. Zillow revises all its past figures every
-        month, so every rent here comes from one release, that of
-        <span data-fill="charts.s1_10_rent_and_child_care.rent_release" data-format="raw"></span>. Its file starts in
-        January 2015, so January 2015 stands in for 2014.</li>
-      <li><strong>Child care (1.10, 1.11).</strong> The Child Care Council of Westchester's average
-        monthly cost of care for an infant at a child care center.</li>
-      <li><strong>Prices and inflation (1.11, 1.12).</strong> Each year's price is the average of its
-        months, across U.S. cities (Bureau of Labor Statistics). Electricity is 600 kWh at the average price per kWh.
-        Gasoline is New York State's average for all grades (Energy Information Administration). "Most current" is the
-        latest month on file. Inflation is the Consumer Price Index against the same month a year earlier; October 2025
-        was never published.</li>
-      <li><strong>Other signs of distress (1.13).</strong> Food insecurity and poverty are Feeding
-        America's estimates for eight communities. SNAP recipients are the people receiving benefits each July. The
-        premium is KFF's benchmark for the health insurance marketplace: the second-lowest-cost silver plan for a
-        40-year-old, per month.</li>
-      <li><strong>Homeless children (1.14).</strong> The school count (NYSED, through NYS-TEACHS) is every
-        student identified as homeless at any time in a school year, including families doubled up with others. HUD's
-        count is the children under 18 found on one night in January, in shelters or unsheltered; its 2021 count was a
-        partial one.</li>
-      <li><strong>Credit card debt (1.16).</strong> The average credit card balance per person with a
-        credit report in New York State, in the last quarter of each year, in that year's dollars (Federal Reserve Bank
-        of New York).</li>
-    </ul>
-    <h3>Chapter 2, chart by chart</h3>
-    <ul>
-      <li><strong>Infant care (pages 2.3 and 2.4).</strong> The Child Care Council of Westchester's
-        average monthly cost of care for one infant at a child care center, in each year's dollars (not adjusted for
-        inflation). The Council published no figure for
-        <span data-fill="charts.s2_3_infant_care_cost.missing_years.0" data-format="raw"></span>. Page 2.4 sets a year of
-        that care (twelve months) against the median income of families with their own children under 18. The
-        <span data-fill="charts.s2_4_infant_care_share.benchmark_pct" data-format="pct0"></span> benchmark is the share of
-        income the U.S. Department of Health and Human Services calls affordable.</li>
-      <li><strong>Tax credits (2.5).</strong> Each amount is the most a family can receive, for the tax
-        year named. The amounts are the Bulletin's, from the sources named under the table; they are not in a data
-        table.</li>
-      <li><strong>Child care programs (2.6 to 2.8).</strong> The Child Care Assistance Program's income
-        limit is 85% of the state median income for a household of that size, in effect
-        <span data-fill="charts.s2_8_income_limits.effective" data-format="raw"></span>. The Westchester Works limit is
-        four times the federal poverty guideline. Limits are cut to whole dollars, never rounded up. The two families
-        on page 2.7 are worked examples: two parents with one infant in care at a center, at the
-        <span data-fill="charts.s2_7_two_families.year" data-format="raw"></span> cost. Page 2.8's scale starts at
-        $70,000, not at $0, as the Bulletin's does.</li>
-      <li><strong>Third grade (2.11).</strong> New York State's grade 3 tests in English language arts
-        and math, <span data-fill="charts.s2_11_third_grade.school_year" data-format="raw"></span>: the share of tested
-        students at level 3 or higher (proficient). Median family income is the American Community Survey's five-year
-        estimate (<span data-fill="charts.s2_11_third_grade.income_period" data-format="raw"></span>) for each school
-        district. The Census Bureau reports any median above $250,000 only as "$250,000 or more";
-        <span data-fill="charts.s2_11_third_grade.districts_at_the_ceiling" data-format="raw"></span> Westchester
-        districts are at that ceiling, Scarsdale among them.</li>
-      <li><strong>Head Start (2.13).</strong> Children enrolled at any time in the program year, from the
-        federal Program Information Report, for programs based in New York State. The report has no figures for
-        <span data-fill="charts.s2_13_head_start.missing_years.0" data-format="raw"></span>.</li>
-      <li><strong>Early Intervention and preschool special education (2.14, 2.16).</strong> Of the
-        children who left the program, the share functioning at the level expected for their age, in each of three
-        areas (federal indicators 3 and 7). Page 2.14 is Westchester County and page 2.16 is New York State; the years
-        are federal fiscal years. On page 2.16, the share evaluated on time is the share of children evaluated within
-        60 days of a parent's consent (indicator 11).</li>
-      <li><strong>Therapists (2.15).</strong> The average number of therapists providing Early
-        Intervention services in New York State each year: a count of people, most of them part-time, read from the
-        charts in The Children's Agenda's fact sheet. The scale starts at 11,500, not at 0, as the Bulletin's does.</li>
-      <li><strong>Pre-K (2.17).</strong> New York State Education Department counts for Westchester's
-        <span data-fill="charts.s2_17_universal_pre_k.districts" data-format="raw"></span> public school districts.
-        "Enrolled" four-year-olds are those served in any state-funded pre-K program (Universal Pre-K and the state's
-        other programs), each counted once. "Eligible" is the state's own estimate: 85% of kindergarten enrollment,
-        less the four-year-olds in full-day special education preschool. The trend counts three- and four-year-olds,
-        and its scale does not start at 0.</li>
-    </ul>
-    <h3>Chapter 3, chart by chart</h3>
-    <ul>
-      <li><strong>Poverty in four communities (page 3.3).</strong> Five-year estimates from the American Community
-        Survey (2020 to 2024) for children ages 5 to 17. The four communities are Yonkers, Mount Vernon, New Rochelle
-        and White Plains.</li>
-      <li><strong>Homeless students (3.4 to 3.7).</strong> Students the New York State Education Department counts as
-        homeless during a school year, including those doubled up, that is, sharing housing with another household for
-        economic reasons. Rates are per 1,000 students enrolled. The living situations and the rates by race and
-        ethnicity (3.5 and 3.6) are the districts' counts added together, from figures WCA obtained under the Freedom
-        of Information Law. Graduation (3.7) is the four-year August cohort of 2025, the students who entered grade 9
-        in 2021. School district boundaries are not municipal boundaries.</li>
-      <li><strong>Child abuse reports (3.9).</strong> The share of reports that were substantiated, from the Office of
-        Children and Family Services' county profiles.</li>
-      <li><strong>Domestic violence (3.10).</strong> Victims reported to police, by their relationship to the
-        offender (Division of Criminal Justice Services). The State Police changed how they count victims in 2024, so
-        their 2024 counts should not be compared with earlier years.</li>
-      <li><strong>Foster care (3.11).</strong> The share of all the days children spent in foster care that were spent
-        in each kind of placement (Office of Children and Family Services).</li>
-      <li><strong>Self-harm (3.12).</strong> Emergency department visits for self-harm in Westchester County in 2022,
-        by age, from the State Department of Health's Suicide and Self-Harm Dashboard.</li>
-      <li><strong>Weight (3.13).</strong> The share of students classified as overweight or obese in each school
-        district, 2024-25 (State Department of Health), with enrollment data from the State Education Department.</li>
-      <li><strong>Test scores (3.15 and 3.16).</strong> Grades 3 to 8 tests (level 3 or higher is proficient),
-        Regents exams and Advanced Placement exams (a score of 3 or higher), by school district. Results the State
-        Education Department does not publish because too few students were tested are left out, not counted as zero.
-        District figures show a pattern across districts, not the cause of any one student's result.</li>
-      <li><strong>Chronic absenteeism (3.17).</strong> Students in grades 1 to 12 who were chronically absent, from
-        the State Education Department's School Report Card data, for Westchester's public school districts combined.
-        Student groups overlap and cannot be added together.</li>
-      <li><strong>Suspensions (3.18).</strong> By race and ethnicity: students suspended at least once, in or out of
-        school, out of the year's enrollment, from counts WCA obtained under the Freedom of Information Law. By
-        district: the State Education Department's out-of-school suspension rates for 2023-24.</li>
-    </ul>
-    <h3>Chapter 4, chart by chart</h3>
-    <ul>
-      <li><strong>Youth unemployment (pages 4.3 and 4.4).</strong> The unemployment rate of 20- to 24-year-olds, from
-        the American Community Survey (table B23001): one-year estimates for 2024 on page 4.3, five-year estimates by
-        gender on page 4.4. The survey's age groups do not separate 18- and 19-year-olds from 16- and 17-year-olds.</li>
-      <li><strong>Minimum wage and rent (4.5).</strong> An affordable rent is 30% of the gross income of a full-time
-        worker (2,080 hours a year) at Westchester's minimum wage. Rents are the federal Fair Market Rents for fiscal
-        year 2026. Earnings by age are average monthly earnings from the Census Bureau's Quarterly Workforce
-        Indicators, 2024.</li>
-      <li><strong>Education (4.7 and 4.8).</strong> Educational achievement is from the American Community Survey's
-        five-year microdata (2020 to 2024); the graduation rate is the State Education Department's for 2024-25.
-        Enrollment at SUNY Westchester Community College is the fall headcount of students taking courses for credit,
-        of all ages.</li>
-      <li><strong>Young adults and the justice system (4.9).</strong> Arrests are from the Division of Criminal
-        Justice Services for 2025; people in state custody are counted on March 31, 2026, by the county where they were
-        indicted (Department of Corrections and Community Supervision). Adult arrests are arrests of people 18 and
-        older.</li>
-      <li><strong>Disconnected youth (4.10).</strong> Young people ages 16 to 24 who are neither working nor in school,
-        from the American Community Survey's five-year microdata. Hispanic residents can be of any race, so the groups
-        overlap. The Census Bureau changed how it codes race in 2020, so compare race groups across the two periods
-        with caution.</li>
-    </ul>
-    <h3>The Community Map &amp; Data Explorer</h3>
-    <p>
-      The map shows Westchester's municipalities or its public school districts, whichever a measure is
-      published for. Each municipality is one piece of the county's map: a city, a village, or a town. Census numbers
-      are survey estimates: point at any of them to see its likely range (the estimate plus and minus the Census
-      Bureau's margin of error), and note that each five-year estimate describes its whole period. For the part of a
-      town that lies outside its villages (in Cortlandt, Eastchester, Greenburgh, Mamaroneck, Mount Pleasant and
-      Ossining) the Census Bureau publishes no number of its own. There the map shows a WCA estimate, marked "est.":
-      the whole town's count minus its villages' counts. Three of these (Mamaroneck, Mount Pleasant and Ossining)
-      are rougher, because one of their villages lies in two towns and had to be divided. A median cannot be worked
-      out that way, so for a median those areas show the whole town's figure, marked "town-wide". The map's colors
-      split each measure's numbers into up to five steps. A measure listed under "County-wide trends" has one number
-      for all of Westchester and is drawn as a line over time. Each measure's source is named under its chart.
-    </p>
-  </section>
 
   <footer class="page-footer">
     <div class="footer-grid">
