@@ -6,300 +6,35 @@
 <title>Children By the Numbers 2026 · Westchester Children's Association</title>
 <meta name="description" content="The interactive companion to Westchester Children's Association's 2026 Data Bulletin: population and family economics, child care and early education, child well-being, and youth ages 18 to 24 in Westchester County, with a community map.">
 
-<!-- Styles: everything is in styles.css (WCA colors, the Bulletin's colors and the font included). -->
 <link rel="stylesheet" href="styles.css">
+<link rel="icon" type="image/png" href="resources/brand/wca-icon.png">
+<link rel="apple-touch-icon" href="resources/brand/wca-icon.png">
 </head>
 
 <body>
-<!--
-  HOW THIS PAGE IS BUILT
-  ======================
-  Every number on this page comes from data/data.json, except the fixed facts listed further down (a few
-  program facts the tables do not carry, typed as the Bulletin prints them).
-    * The headline tiles and the charts are drawn by charts.js.
-    * Numbers inside sentences use <span data-fill="..."> and are filled in by charts.js,
-      so the words can never disagree with the data. The path inside data-fill points
-      into data.json, e.g. "headlines.0.value". A path that is not in data.json yet shows
-      as a red dotted dash, never as a wrong number.
-  The words themselves (titles, commentary, captions) live here and are edited here.
-  Text marked [PLACEHOLDER] is a first draft for Brandon to rewrite.
-
-  WHERE THE BUILD STANDS (2026-11-20)
-    Layer 1, the page's frame: done. Banner, header, headline tiles, chapter tabs, chapter covers and
-      parts, one card per Bulletin page, the quote cards.
-    Charts, chapter by chapter: chapter 1 (pages 1.3 to 1.16), chapter 2 (pages 2.3 to 2.17) and chapter 3
-      (pages 3.3 to 3.18) are in, with the Bulletin's own text in every side panel. Chapters 1 and 2 are in
-      design review (each card is being brought closer to the PDF). Chapter 3 was built on 2026-11-19 and
-      redrawn on 2026-11-20 at the user's request: it had copied the PDF's pictures too closely, so its
-      cards now follow the habits of chapters 1 and 2 (small numbers and names on charts, values inside
-      their bars, words on the color behind them, buttons right above the chart they change, one-line
-      titles) and keep the PDF's content and message graphics. Chapter 3 is built for a computer screen
-      first: on a phone or a tablet its pieces only stack, shrink or move a key above a chart so that
-      everything fits and reads; how chapter 3 should look on a phone is still to be decided with the user.
-      Chapter 4 (pages 4.3 to 4.10) was built on 2026-11-20 and waits for the user's review. By his choice it
-      follows chapters 1 and 2 as built (not the redrawn chapter 3): the PDF's content, numbers and message
-      graphics, drawn with the habits those two chapters share. Like chapter 3 it is built for a computer screen
-      first; on a phone or a tablet its pieces only stack or shrink so that everything fits and reads.
-    Layer 2 (to come): sticky-scroll stories for the selected charts.
-    Layer 3, the community map (the "Map" tab): built on 2026-11-20 and made simpler the same day at the
-      user's request, laid out like the suspensions dashboard's "Find your district" tab; waits for the
-      user's review. 19 measures, for municipalities and school districts. At first: one sentence naming
-      the lowest and the highest place, the fields (Show, For, Map by, Find a place), the map with its key,
-      and a panel on Westchester or on the place picked. "Explore more" opens the year slider, the table
-      view, the link and the comparison of two places, and adds more to the panel. Everything it shows (the
-      measures' names, sentences, notes, source lines, color steps and numbers) comes from data.json's "map"
-      block, written by build_data.py part 4b; this file holds only the tab's frame and the labels of its
-      controls. Built for a computer screen first; on a phone the panel goes under the map.
-
-  FIXED FACTS TYPED ON PURPOSE (not from the tables, so they are allowed in the text):
-    * The Bulletin's structure: four chapters, their parts, and each page's number (1.3, 2.11 ...)
-    * The chapter and part titles and introductions, copied from the Bulletin's chapter and part pages
-    * The side-panel text of each card ("What We See", "What We Do", "Takeaway"): the Bulletin's own
-      words, typed as printed. Every number in them that a table carries is a data-fill tag.
-    * The two quotations (pages 1.15 and 2.9) and who said them
-    * WCA's address, phone and website; the Bulletin's team and funders (the Bulletin's last page)
-    * The link to the PDF report (PDF_URL in charts.js Settings; empty until the report is online)
-    * Page 1.5: the line of children under 5 shows the first year, the latest year and one year in
-      between, as the Bulletin does. The year in between (2016) and the words under the first number
-      ("Children Under 5") are in charts.js Settings.
-    * Page 1.7: the two callouts say which households the ALICE budgets are for ("two adults and two
-      children", "one adult and one child"). They must match ALICE_BUDGETS in build_data.py Settings.
-    * Page 1.12: "through 2023 and much of 2024" and "early 2026". The month whose value fills that
-      sentence is INFLATION_QUOTED_MONTH in build_data.py Settings.
-    * Page 1.13: the names written in the bars and on the lines ("Food Insecure Population", "Poverty
-      Population", "New York", "USA") are the Bulletin's, in charts.js Settings.
-    * Page 1.14: "Policies implemented in 2020 ... lifted at the start of 2022"; and the two agencies'
-      full names, written on the chart.
-    * What the measures mean, in the notes under the charts and in "About the data": low income (below
-      twice the federal poverty level), the two definitions of homelessness, the ALICE budget, the
-      benchmark premium, what each price is.
-    Chapter 2. Typed as the Bulletin prints them and NOT YET CHECKED against a source by the user
-    (he asked for this list on 2026-11-19, to check later). Nothing refills these:
-    * Page 2.5: the whole table. Each credit's name, its amounts ("Up to $2,200 per child", "Up to $1,500
-      for one child", "$3,000 for two or more", "Up to $1,000 per child under 4", "$500 per child ages
-      4-16", "Up to $1,155 for one child", "Up to ~$3,465 for five or more"), its tax year (2026, 2026,
-      2026, 2025), and the two lines under the column headings.
-    * Page 2.6: what each program is; "(~85% of Median Household Income)"; "from $16,415 to $358 in a
-      typical example"; "opened a waitlist for new applicants in January 2026" and the rest of both
-      "Right Now" cells; and the "2025" in the card's title. (The income ranges, the $13,080 and its
-      share of the cost of care ARE filled from data.json.)
-    * Page 2.7: "Two parents with one infant"; "They qualify for CCAP"; "Over the CCAP limit but they
-      qualify for Westchester Works". Family 2's income is EXAMPLE_FAMILY_2_INCOME in build_data.py
-      Settings; the script stops if it is not between the two programs' limits.
-    * Page 2.12: the whole table (ages, what each program is, who it is for, who runs it).
-    * Page 2.13: the ages in the two lines' names ("mostly ages 3-5", "under age 3"); "The state's needs
-      assessment links this to the spread of publicly funded pre-K"; "Funding and staffing are the limits."
-      (The needs assessment is named in the card's source line, typed there as the Bulletin prints it.)
-    Chapter 2, other fixed words:
-    * Page 2.3: what the cost is ("a month of care Monday through Friday, for one infant"). The years
-      whose cost is printed on the line are INFANT_CARE_MIDDLE_YEARS in charts.js Settings.
-    * Page 2.8: the names written on the chart (the bubble's are here; the other two are
-      INCOME_LIMIT_NAMES in charts.js Settings) and the sentence shown when a row is pressed
-      (INCOME_LIMIT_SENTENCE, a [PLACEHOLDER]).
-    * Page 2.11: the two districts are DISTRICT_PAIR in build_data.py Settings.
-    * Page 2.15: "Most work part-time."  Page 2.16: "the federal 60-day evaluation deadline".
-    * Page 2.17: "Districts Offered a State-Funded PK Program"; "UPK" is used, as in the Bulletin, for
-      every state-funded pre-K program (Universal Pre-K alone is a smaller count).
-    Chapter 3. Typed as the Bulletin prints them and NOT YET CHECKED against a source by the user (he
-    asked for the same as chapter 2 on 2026-11-19). Nothing refills these:
-    * Page 3.3: the Federal Poverty Level for a family of 4 in 2024, "$31,200".
-    * Page 3.4: the pandemic period's dates, "March 11, 2020 – May 5, 2023" (the shaded years are
-      PANDEMIC_YEARS in charts.js Settings); "January 15, 2022: New York's eviction moratorium ended" (its
-      year, where the box points, is MORATORIUM_YEAR in charts.js Settings; the same date is in the source
-      lines of 3.4 and 3.5, typed in build_data.py).
-    * Page 3.5: "Not counted as homeless by the Federal Government" under "Doubled up"; the source line's
-      "Doubled up means sharing housing with another household for economic reasons".
-    * Page 3.7: "The FY27 Foundation Aid weight of 0.12 is a start."
-    * Page 3.9: "New York raised the evidence standard in 2022" and the gray box "2022: the evidence standard
-      was raised"; the law sections in the source line (412 and 427-A).
-    * Page 3.10: what each line counts, in its name ("i.e., current or former spouse or dating partner",
-      "i.e., a child, sibling, grandparent, in-law or other relative"); the source line's note on the
-      State Police's 2024 change.
-    * Page 3.11: "New York has pushed to keep children connected to family"; "New York State Family First
-      implementation materials" in the source line.
-    * Page 3.12: EVERY NUMBER on the card. The visits by age are SELF_HARM_VISITS in build_data.py Settings,
-      typed from the Bulletin because the warehouse has no table for them yet (the script prints a CHECK
-      line about it on every run); the 494, 208 and 42% are worked out from them. Also "988", "Healthy
-      Minds Healthy Kids", "Mental Health Roundtable every Spring" and "left out of the NYS Budget for FY27".
-    * Page 3.17: "about 18 days a year"; the Solutions Not Suspensions Act sentence; "four special act school
-      districts" in the source line.
-    * Page 3.18: "These figures exist only because WCA requested them; the state publishes no subgroup
-      breakdown", and "obtained by Westchester Children's Association under Freedom of Information Law" in
-      the source line (the warehouse's catalog says the request's data was "shared by a partner"). The
-      requests' numbers (FL-EM-25/1398 here, FL-EM-25/637 on 3.5 and 3.6) are typed in build_data.py.
-    Chapter 3, other fixed words and choices:
-    * Pages 3.3 and 3.7: the map is drawn from data/Geography.json (made by build_data.py from STG-0050);
-      where each place's name sits is MAP_NAME_SPOTS in charts.js Settings.
-    * Page 3.3: the card's title is a short one ("School-aged children in poverty in four Westchester
-      communities, 2024"); the Bulletin's own page title is the large sentence inside the card.
-    * Page 3.6: the card's title is shortened to one line ("... by race and ethnicity, Westchester, ...").
-    * Page 3.13: the side each district's name sits on is SCATTER_NAME_SIDES in charts.js Settings, and
-      the exact place of the names where districts crowd is SCATTER_NAME_SPOTS.
-    * Page 3.18: the line about the two gray bars is a [PLACEHOLDER] for the user to write.
-    * Page 3.15: the five districts are SCORE_DISTRICTS in build_data.py Settings (the Bulletin's own).
-    * Page 3.16: the three measures' names are GAP_MEASURE_NAMES in charts.js Settings.
-    * Page 3.18: the five districts on the right are SUSPENSION_DISTRICTS in build_data.py Settings, as
-      printed (two in gray); the script prints a CHECK line for each higher district they leave out
-      (Pocantico Hills).
-    Chapter 4. Typed as the Bulletin prints them and NOT YET CHECKED against a source by the user (he chose
-    "type and list" on 2026-11-20, as for chapters 2 and 3). Nothing refills these:
-    * Page 4.7: "84%" of 18- to 20-year-olds with a diploma, "42.5%" with no college degree and so "6.8%" with an
-      associate degree ("4 in 10" follows from the 42.5%). All are in build_data.py Settings
-      (DIPLOMA_AGES_18_20_PCT, NO_COLLEGE_DEGREE_PCT); the warehouse holds only the bachelor's share.
-    * Page 4.8: "Only a quarter of students finish on time"; the source line's "Years shown are the years with
-      data" (the table holds every fall from 2010 to 2024; the second button shows them).
-    * Page 4.9: the 1,925 arrests of 18- to 24-year-olds in 2025 (ARRESTS_AGES_18_24 in build_data.py Settings,
-      read on the state's dashboard on 2026-10-29), from which the 15.2% is worked out. The Bulletin's bar prints
-      23.3% and its page 4.6 "nearly one in four"; the user chose 15.2% and "more than one in seven" in both
-      texts. Also "Raise the Age protects 16- and 17-year-olds. At 18, those protections stop."
-    * Page 4.10: the Multiracial pair, 12.9% and 12.2% (DISCONNECTED_MULTIRACIAL in build_data.py Settings).
-    Chapter 4, other fixed words and choices:
-    * Page 4.5: the earnings by age are the warehouse's ($1,923, $3,635, $8,680; the Bulletin prints $1,809,
-      $3,529 and $10,106, which match no source), and the one-bedroom rent is HUD's $2,655 (the Bulletin prints
-      $2,665): the user's choices of 2026-11-20. "1-Bedroom" is written out (the Bulletin: "1 BDRM"). The source
-      line names the Census Bureau's Quarterly Workforce Indicators, which the Bulletin's does not. The words
-      over the dashed line are the chart's data-ref-words; the buttons' words are in charts.js Settings.
-    * Page 4.9: the share of all 18- to 24-year-olds who are Black or Hispanic is 46% (the Bulletin prints 47%,
-      which the warehouse cannot reproduce): the user's choice. The second chart's title says "2024" for a
-      2020-2024 figure, as printed. The bars' names are JUSTICE_BAR_NAMES in charts.js Settings.
-    * Pages 4.3, 4.4: "ages 20 to 24" is written in words where the Bulletin prints "20-24"; 4.4's note says
-      "page 4.3" (the Bulletin: "slide 4.3").
-  Everything else that is a number comes from data.json.
-
-  CLAIMS TO RE-CHECK AFTER EVERY DATA UPDATE. The numbers refill themselves; these words don't.
-    * 1.3: "Nearly 3 in 10"; "more than one in five"
-    * 1.4: "more diverse over the past decade"; "still the largest group but declining"; "a growing share"
-    * 1.5: "decline" in both circles, and the arrows in them, which point DOWN; "has Gone Down"; "Fewer
-      Young Children"; "state and national trends"
-      (build_data.py prints a CHECK line if either count stops falling)
-    * 1.7: "roughly three to four times" (2.7 and 3.8 times in 2024); "all groups experienced increased
-      income"; "married couples captured the largest absolute gains"
-    * 1.8: "Most Westchester children (77%) live in married-couple households". The number filled in is
-      the married-couple share of families with children AT OR ABOVE the poverty level, as the Bulletin
-      used it; it is a share of families, not of children, and not of all families. Also "climbs to".
-    * 1.9: "roughly 10-26%"; "stay below 10%"; "some groups' rates have actually shifted downward"
-    * 1.10: "almost all of their paychecks"; "Despite income gains"; "retain less"
-    * 1.12: "peaking"; "before declining"; "increasing again"; "early 2026"
-    * 1.13: "more than doubled"; "tops 13–16% in Yonkers, Mount Vernon, and New Rochelle"; "jumped"
-    * 1.14: "a rise back to the usual levels"; "thousands of children"
-    * 1.16: "increased" and "increase" (the box and its arrow, which points UP), "Increasing" (the text).
-      build_data.py prints a CHECK line if the balance stops rising.
-    * 2.3: "the steepest increases in 2023 and 2024" (build_data.py prints a CHECK line: in the table the
-      two largest one-year rises are 2012 and 2024); "rivals the cost of college tuition"; "rose" and the
-      arrow in the circle, which points UP.
-    * 2.4: "both above the federal 7% affordability benchmark" (true in each of the three years the
-      buttons show); "Westchester families spend far more".
-    * 2.5: every amount and tax year (typed; see the list above).
-    * 2.6: "about" before each range; "over capacity"; "January 2026"; "$16,415 to $358"; the title's "2025"
-      (the ranges in the table took effect in June 2026).
-    * 2.7: "nearly all"; "they no longer qualify"; "nearly" before the added cost.
-    * 2.8: "the green CCAP limit" (the color of the bars in styles.css, --db-ccap); "fills the gap".
-    * 2.11: "the county's highest-income school district"; "one of its lowest"; "Lowest" and "Highest" in
-      the two boxed statements (build_data.py prints two CHECK lines: Yonkers is lowest by a margin
-      smaller than the survey's error, and Scarsdale is one of several districts at the Census
-      Bureau's "$250,000 or more" ceiling).
-    * 2.13: "has halved"; "grew until"; "has been flat since".
-    * 2.14: "About half" (heading and text); "In ten years"; "only a few points".
-    * 2.15: "is shrinking"; "down about"; "below the $90.00 paid in 1994".
-    * 2.16: "Decline" (title); "Fewer" (heading); "fell from"; "has never met"; the card stops at
-      PRESCHOOL_LAST_YEAR in build_data.py Settings (a CHECK line says what the next year holds).
-    * 2.17: "only" before the share enrolled (the words after it, "about half" or "about 4 in 10", come from
-      the data); "Up" on the trend comes from the data (build_data.py prints a CHECK line if the count is
-      not up).
-    * 3.3: "nearly two-thirds" (title; a CHECK line if the share is no longer near two-thirds).
-    * 3.4: "Progress Erased"; "Above Pre-Pandemic Levels"; "fell ... then climbed"; "close to the" (2017's
-      count); "back to Pre-Pandemic level" on the chart (CHECK lines for the fall, the climb and the return).
-    * 3.5: "The Largest Group"; "doubled up ... rose"; "Shelter and transitional housing counts fell" (CHECK
-      lines for both); the arrows and colors of each row come from the data.
-    * 3.6: "54x" refills, "More Likely" does not; "The gap has grown since 2020" (a CHECK line).
-    * 3.7: "Three quarters" (a CHECK line); "the Same Four Communities".
-    * 3.9: "After a Decade of Decline"; "Rising"; "a low of ... in 2022"; "stayed above its 2022 low for three
-      straight years" (CHECK lines for the low, the years above it and the rise).
-    * 3.10: "Up"; "risen sharply"; "driven mostly by incidents involving intimate partners" (CHECK lines).
-    * 3.11: "Relatives Are Now the Largest Source" (a CHECK line); the two boxes' "more" and "drop" (a CHECK
-      line).
-    * 3.12: every number (typed; see the list above).
-    * 3.13: "a clear upward pattern" (a CHECK line if the line of best fit stops rising).
-    * 3.15: "As economic disadvantage rises, English proficiency and AP results fall"; "Westchester-wide" (a
-      CHECK line if the Bulletin's own rule would now pick other districts than SCORE_DISTRICTS).
-    * 3.16: "but by only" before the graduation gap (a CHECK line if graduation's gap is not the smallest).
-    * 3.17: "Every group above the countywide average" (a CHECK line). The text box speaks of the latest
-      year; the year buttons change only the charts and their titles (the source line names every year).
-    * 3.18: "thousands of"; "more than twice the countywide rate" (a CHECK line); "Asian and White students
-      had the lowest rates". The text box speaks of the latest year; the year buttons change only the chart
-      on the left and its title (the source line names every year).
-    * 4.3: "3x More Likely" and "more than three times" (a CHECK line); "higher than the statewide youth rate"
-      (a CHECK line). Part 1's text: "most of the recent rise came from young men".
-    * 4.4: "rose", "The most striking increase is evident in young men", "held steady near" (CHECK lines).
-    * 4.5: "below" the extremely-low-income limit (a CHECK line); "Priced Out"; "HUD calls".
-    * 4.7: "Most"; "half" (a CHECK line); "well above the state's" (a CHECK line); every typed number above.
-    * 4.8: "has lost" (a CHECK line); "Only a quarter of students finish on time"; Part 2's "has fallen".
-    * 4.9: "one in nine" and "more than one in seven", here and in Part 2's text (CHECK lines).
-    * 4.10: "One in eight" (heading and text; a CHECK line); "highest for Black and Hispanic youth, at nearly
-      15%" (a CHECK line); "has risen slightly" and "still climbs after high school" (CHECK lines). The text
-      box speaks of the Bulletin's chart; the buttons change only the chart and the card's title.
-    * About the data: "no estimates for 2020"; "October 2025 was never published"; "January 2015 stands
-      in for 2014" (build_data.py prints a CHECK line while that is so). Chapter 2's list there: "85% of
-      the state median income"; "four times the federal poverty guideline"; "starts at $70,000";
-      "starts at 11,500".
-    * Headline tiles are numbers only; nothing to re-check.
-    * The Community map tab has no typed claims: its sentences are built from the numbers. Its notes and
-      source lines are typed in build_data.py part 4b (what a measure means, what the source hides, which
-      years do not compare); read them again when a table behind the map is replaced.
-
-  PAGE SECTIONS, top to bottom
-    1. Banner (the PDF's blue-to-green header)
-    2. Header and headline numbers (four tiles, one per chapter)
-    3. Chapter tabs
-    4. Chapter 1 · Population, Demographics & Family Economic Insecurity (pages 1.3 to 1.16)
-    5. Chapter 2 · Child Care & Early Education (pages 2.3 to 2.17)
-    6. Chapter 3 · Child Well-Being & Opportunity (pages 3.3 to 3.18)
-    7. Chapter 4 · Youth, Ages 18 to 24 (pages 4.3 to 4.10)
-    8. Community map (Layer 3): the sentence, the fields, "Explore more", map or table, key, panel, the * line,
-       source line
-    9. About the data
-   10. Footer
--->
 
 <a class="skip-link visually-hidden" href="#main">Skip to the content</a>
 
-<!-- ===================================================================
-     1. BANNER
-     =================================================================== -->
 <header class="banner db-banner">
   <div class="banner-inner">
     <img class="banner-logo" src="resources/brand/wca-logo-white.svg" alt="Westchester Children's Association">
     <p class="banner-title">Children By the Numbers <em>2026 Data Bulletin</em></p>
-    <a class="banner-link" href="#about" title="[PLACEHOLDER] This will open the PDF report once it is online"><span class="long">The </span>PDF<span class="long"> report</span></a>
+    <a class="banner-link" href="https://wca4kids.org/wp-content/uploads/2026/10/WCA-Data-Bulletin-2026.pdf" target="_blank" rel="noopener"><span class="long">The </span>PDF<span class="long"> report</span></a>
   </div>
 </header>
 
 <div class="page" id="main">
 
-  <!-- ===================================================================
-       2. HEADER AND HEADLINE NUMBERS
-       charts.js fills the tiles from data.json "headlines". One tile per entry.
-       =================================================================== -->
   <header class="page-header">
     <div class="kicker">Westchester Children's Association · Data dashboard</div>
     <h1>Children By the Numbers 2026</h1>
-    <p class="subtitle placeholder">
-      [PLACEHOLDER] The interactive companion to WCA's 2026 Data Bulletin: the report's four chapters,
+    <p class="subtitle">
+      The interactive companion to WCA's 2026 Data Bulletin: the report's four chapters,
       with charts you can hover over for the numbers, and a map to look up your own community.
     </p>
     <hr class="rule-gradient">
   </header>
 
-  <section id="headlines" aria-label="Headline numbers">
-    <div class="tiles" id="tiles"></div>
-  </section>
-
-
-  <!-- ===================================================================
-       3. CHAPTER TABS
-       Five tabs: the four chapters and the map. charts.js shows one at a time
-       and keeps the web address in step (#chapter-2, #map).
-       =================================================================== -->
   <nav class="chapter-nav" aria-label="Chapters">
     <ul class="tabs" role="tablist">
       <li role="presentation"><button class="tab" role="tab" id="tab-chapter-1" aria-controls="chapter-1" aria-selected="true">
@@ -311,14 +46,10 @@
       <li role="presentation"><button class="tab" role="tab" id="tab-chapter-4" aria-controls="chapter-4" aria-selected="false" tabindex="-1">
         <span class="num">4</span><span class="long">Youth 18 to 24</span><span class="short">Youth</span></button></li>
       <li role="presentation"><button class="tab" role="tab" id="tab-map" aria-controls="map" aria-selected="false" tabindex="-1">
-        <span class="num" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span class="long">Community Map</span><span class="short">Map</span></button></li>
+        <span class="num" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg></span><span class="long">Community Map<br>&amp; Data Explorer</span><span class="short">Map</span></button></li>
     </ul>
   </nav>
 
-
-  <!-- ===================================================================
-       4. CHAPTER 1 · Population, Demographics & Family Economic Insecurity
-       =================================================================== -->
   <section class="chapter" id="chapter-1" role="tabpanel" aria-labelledby="tab-chapter-1">
 
     <div class="chapter-cover">
@@ -339,14 +70,12 @@
       </div>
     </div>
 
-    <!-- Part 1 -->
     <div class="part" id="part-1-1">
       <div class="part-heading"><span class="kicker">Part 1</span><h3>Population &amp; Demographics</h3></div>
       <p class="part-text">Westchester's child and youth population is large but shrinking and becoming more diverse.
          This part looks at the changing population demographics of the County's children.</p>
     </div>
 
-    <!-- Page 1.3. The pie is drawn by charts.js (drawPopulation) from data.json "s1_3_population". -->
     <article class="card" id="card-1-3">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Population &amp; Demographics</div>
@@ -371,7 +100,6 @@
             <img class="hero-art" src="resources/silhouettes/crowd-circle.svg" alt="">
           </div>
           <div class="pie-row" id="pie-population">
-            <!-- charts.js draws the slices into "pie" and puts these two labels on them -->
             <div class="pie">
               <span class="pie-label" data-slice="older">Westchester's<br>Population<br>over 24</span>
               <span class="pie-label" data-slice="young">Children<br>&amp; Youth<br>ages 0–24</span>
@@ -386,7 +114,6 @@
                 <span><span data-fill="charts.s1_3_population.low_income.share_pct" data-format="pct"></span> of those
                 children and youth are considered Low Income</span></p>
             </div>
-            <!-- a line from each boxed statement to its piece of the pie, drawn by charts.js -->
             <svg class="pie-lines" aria-hidden="true"></svg>
           </div>
         </div>
@@ -394,7 +121,6 @@
       <p class="source">Source: <span data-fill="charts.s1_3_population.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.4. Bars drawn by charts.js (drawRaceEthnicity) from "s1_4_race_ethnicity". -->
     <article class="card" id="card-1-4">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Population &amp; Demographics</div>
@@ -415,17 +141,13 @@
         </aside>
         <div class="chart-area">
           <div class="chart-box"><canvas id="chart-race"></canvas></div>
-          <p class="note placeholder">[PLACEHOLDER] Each bar is the group's share of all residents ages 0 to 24. Hispanic or
+          <p class="note">Each bar is the group's share of all residents ages 0 to 24. Hispanic or
             Latino residents can be of any race, so the groups overlap and the shares pass 100% together.</p>
         </div>
       </div>
       <p class="source">Source: <span data-fill="charts.s1_4_race_ethnicity.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.5. The rows of baby figures and the line are drawn by charts.js (drawBirthsAndYoungChildren)
-         from "s1_5_births_and_young_children"; the two circles are plain text filled from the same block.
-         A circle with the class "arrow-down" gets the Bulletin's white arrow pointing down, with its
-         words written on the arrow (styles.css, "Stat circle"). -->
     <article class="card" id="card-1-5">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Population &amp; Demographics</div>
@@ -472,7 +194,6 @@
       <p class="source">Source: <span data-fill="charts.s1_5_births_and_young_children.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Part 2 -->
     <div class="part" id="part-1-2">
       <div class="part-heading"><span class="kicker">Part 2</span><h3>Family Economic Insecurity</h3></div>
       <p class="part-text">Part 2 tells the story of the affordability crisis our families are experiencing, highlighting
@@ -480,10 +201,6 @@
          and living expenses, and the stress from debt, food insecurity, and housing costs.</p>
     </div>
 
-    <!-- Page 1.7. The words (family names, the two callouts) are here; charts.js (drawIncomeByFamilyType)
-         draws the bars into each "fb-plot", the gray lines into "fb-grid" and the scale into "fb-axis", and
-         puts the callouts and dashed lines at the budgets' place on the scale, from
-         "s1_7_income_by_family_type". -->
     <article class="card" id="card-1-7">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -535,12 +252,6 @@
       <p class="source">Source: <span data-fill="charts.s1_7_income_by_family_type.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.8. Two sets of bars drawn by charts.js (drawFamilyComposition) from "s1_8_family_composition".
-         The key above them is a row of buttons (the words on the buttons are here). "All races" folds
-         each chart into one tall bar; a family type keeps only that type's part of every bar, lined up on
-         the left, with the groups ordered from the smallest share to the largest. Pressing the same
-         button again brings the whole chart back. -->
-
     <article class="card" id="card-1-8">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -570,7 +281,7 @@
             <button type="button" class="view-button father" data-view="father" aria-pressed="false"><span class="figure" style="--figure: url(resources/silhouettes/family-single-father.svg)" aria-hidden="true"></span><span class="swatch"></span>Single Father</button>
             <button type="button" class="view-button mother" data-view="mother" aria-pressed="false"><span class="figure" style="--figure: url(resources/silhouettes/family-single-mother.svg)" aria-hidden="true"></span><span class="swatch"></span>Single Mother</button>
           </div>
-          <p class="view-hint placeholder">[PLACEHOLDER] Click a button to focus both charts on it. Click it again to bring everything back.</p>
+          <p class="view-hint">Click a button to focus both charts on it. Click it again to bring everything back.</p>
           <h3>Westchester Families With Children At or Above Poverty Level by Race,
             <span data-fill="charts.s1_8_family_composition.year" data-format="raw"></span></h3>
           <div class="stack-chart" id="chart-composition-above"></div>
@@ -579,16 +290,13 @@
           <div class="stack-chart" id="chart-composition-below"></div>
           <p class="visually-hidden" id="composition-status" aria-live="polite"></p>
           <p class="note" id="note-composition-five-year" hidden>*Five-Year Estimates used when One-Year Estimates were not available.</p>
-          <p class="note placeholder">[PLACEHOLDER] These are shares of families with children, not of children. Below the
+          <p class="note">These are shares of families with children, not of children. Below the
             poverty level the samples are small: hover over a bar for its margin of error.</p>
         </div>
       </div>
       <p class="source">Source: <span data-fill="charts.s1_8_family_composition.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.9. Six small charts drawn by charts.js (drawPovertyByRace) from "s1_9_poverty_by_race".
-         The key is two buttons, one per year (charts.js writes them, as the years come from the data):
-         pressing one, or clicking any bar of that year, shows that year alone in all six charts. -->
     <article class="card" id="card-1-9">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -610,9 +318,9 @@
         </aside>
         <div class="chart-area">
           <div class="view-switch" id="poverty-years" role="group" aria-label="Choose the year to show"></div>
-          <p class="view-hint placeholder">[PLACEHOLDER] Click a year, or any of its bars, to see that year alone. Click it again to see both.</p>
+          <p class="view-hint">Click a year, or any of its bars, to see that year alone. Click it again to see both.</p>
           <div class="small-multiples fills" id="chart-poverty-panels"></div>
-          <p class="note placeholder" id="note-poverty-unreliable" hidden>[PLACEHOLDER] † An unreliable estimate: its margin of
+          <p class="note" id="note-poverty-unreliable" hidden>† An unreliable estimate: its margin of
             error is large next to the number itself, so treat it with care. Hover over any bar for the margin.</p>
           <p class="note" id="note-poverty-five-year" hidden>*Five-Year Estimates used when One-Year Estimates were not available.</p>
         </div>
@@ -620,11 +328,6 @@
       <p class="source">Source: <span data-fill="charts.s1_9_poverty_by_race.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.10. Three rings drawn by charts.js (drawRentAndChildCare) from "s1_10_rent_and_child_care".
-         On the left, as in the Bulletin, a yellow panel holds the year buttons and that year's rent and
-         infant child care. The buttons, the two amounts, and every number in, under and above the rings
-         change with the year chosen; nothing else on the card moves. Under each ring, charts.js writes
-         the share that goes to rent and to child care, each joined by a line to its part of the ring. -->
     <article class="card" id="card-1-10">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -672,10 +375,6 @@
       <p class="source">Source: <span data-fill="charts.s1_10_rent_and_child_care.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.11. A table, not a chart: the words are here and every amount is filled from
-         "s1_11_cost_of_living". charts.js (drawCostOfLiving) writes the last column, which is a dash where
-         nothing newer than the "now" year is published (income), and copies each column's heading onto its
-         cells for the phone layout. -->
     <article class="card" id="card-1-11">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -767,7 +466,6 @@
       <p class="source">Source: <span data-fill="charts.s1_11_cost_of_living.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.12. One line drawn by charts.js (drawInflation) from "s1_12_inflation". -->
     <article class="card" id="card-1-12">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -797,10 +495,6 @@
       <p class="source">Source: <span data-fill="charts.s1_12_inflation.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.13. Three charts drawn by charts.js (drawSignsOfDistress) from "s1_13_signs_of_distress".
-         Neither two-color chart has a key above it: the bars' names are written in the last pair of bars
-         and the lines' names on the lines, as in the Bulletin. (The food chart's key, "legend-food", shows
-         only on a screen too narrow for the names to fit in the bars.) -->
     <article class="card" id="card-1-13">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -847,10 +541,6 @@
       <p class="source">Source: <span data-fill="charts.s1_13_signs_of_distress.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.14. Two lines drawn by charts.js (drawHomelessChildren) from "s1_14_homeless_children".
-         The words that sit on the chart are here: each line's name in full (as the Bulletin prints them)
-         and the small orange box. charts.js puts each name just above its line and the box in the empty
-         space between the two lines. On a screen too small for that, the box goes above the chart. -->
     <article class="card" id="card-1-14">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -879,7 +569,7 @@
               schools identified <strong data-fill="charts.s1_14_homeless_children.latest.nysed"></strong> homeless students.
               HUD's one-night count found <strong data-fill="charts.s1_14_homeless_children.latest.hud"></strong> children.</p>
           </div>
-          <p class="note placeholder">[PLACEHOLDER] The school count covers a whole school year (the year shown is the one it
+          <p class="note">The school count covers a whole school year (the year shown is the one it
             ends in) and includes families doubled up with others. HUD's count is one night in January, in shelters
             or unsheltered.</p>
         </div>
@@ -887,9 +577,6 @@
       <p class="source">Source: <span data-fill="charts.s1_14_homeless_children.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 1.15: a quotation (a fixed fact; see the comment at the top). The figure is the Bulletin's own,
-         shown large and cut off at the legs as the Bulletin shows it. "headline" prints the quote large,
-         bold and blue, as on this page of the Bulletin (page 2.9's quote is plain, under a heading). -->
     <aside class="quote-card headline" id="card-1-15" aria-label="Quotation, Bulletin page 1.15">
       <div class="figure" style="--figure: url(resources/silhouettes/young-adult-standing.svg)" role="img" aria-label="An adult standing, speaking (silhouette)"></div>
       <div class="bubble">
@@ -900,10 +587,6 @@
       <p class="source">Quoted on page 1.15 of the Bulletin.</p>
     </aside>
 
-    <!-- Page 1.16. Bars drawn by charts.js (drawCreditCardDebt) from "s1_16_credit_card_debt".
-         The Bulletin's graphic sits on the bars: a box with the sentence, and a white arrow pointing up
-         that carries the increase. Its words are here; charts.js places it in the lower half of the
-         chart, under the top of the shortest bar. On a screen too small for that it goes above the chart. -->
     <article class="card" id="card-1-16">
       <div class="card-head">
         <div class="kicker">Chapter 1 · Family Economic Insecurity</div>
@@ -942,10 +625,6 @@
     <div class="continue"><a class="btn-continue" href="#chapter-2">Continue to Chapter 2 →</a></div>
   </section>
 
-
-  <!-- ===================================================================
-       5. CHAPTER 2 · Child Care & Early Education
-       =================================================================== -->
   <section class="chapter" id="chapter-2" role="tabpanel" aria-labelledby="tab-chapter-2" hidden>
 
     <div class="chapter-cover">
@@ -967,7 +646,6 @@
       </div>
     </div>
 
-    <!-- Part 1 -->
     <div class="part" id="part-2-1">
       <div class="part-heading"><span class="kicker">Part 1</span><h3>Child Care</h3></div>
       <p class="part-text">For families with young children, child care is an essential infrastructure and one of the largest
@@ -976,11 +654,6 @@
          lighten the load, before following children into early education.</p>
     </div>
 
-    <!-- Page 2.3. One line drawn by charts.js (drawInfantCareCost) from "s2_3_infant_care_cost". The words that
-         sit on the chart are here: the Bulletin's red circle with a white arrow pointing up, and the note
-         about the year with no figure. charts.js puts the circle under the line at the right, as large as
-         fits there, and the note at the foot of the dotted stretch. On a screen too small for the circle,
-         it goes above the chart. -->
     <article class="card" id="card-2-3">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1022,12 +695,6 @@
       <p class="source">Source: <span data-fill="charts.s2_3_infant_care_cost.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.4. Three split bars drawn by charts.js (drawInfantCareShare) from "s2_4_infant_care_share":
-         the part of a family's median income that a year of infant care takes (full color) and what is left
-         (the lighter step). The words are here: each family's name, the two headings above the bars (they
-         stand in for a key) and the rust box under the dashed line. The year buttons show the same picture
-         for an earlier year: the bars slide, and every number on this card that is filled from "latest"
-         (the title's year, the line under it, the text box) changes to the year chosen. -->
     <article class="card" id="card-2-4">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1103,10 +770,6 @@
       <p class="source">Source: <span data-fill="charts.s2_4_infant_care_share.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.5. A table of words, typed as the Bulletin prints it: the credits' names, amounts and tax years
-         are fixed facts (see the comment at the top), not numbers from data.json. charts.js
-         (drawTaxCredits) only copies each column's heading onto its cells for the phone layout, where each
-         row becomes a card. The two outline maps are picture files, colored here. -->
     <article class="card" id="card-2-5">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1160,11 +823,6 @@
         federal One Big Beautiful Bill Act (2025). Amounts shown are maximums; tax year noted per credit.</p>
     </article>
 
-    <!-- Page 2.6. A table of words in two blocks, one per program, each under its own colored heading row
-         (CCAP green, Westchester Works purple: the same two colors on pages 2.7 and 2.8). The income ranges,
-         the scholarship's yearly amount and its share of the cost of care are filled from
-         "s2_6_program_comparison"; the rest is typed as the Bulletin prints it (see the comment at the top).
-         charts.js (drawProgramComparison) copies each heading onto its cells for the phone layout. -->
     <article class="card" id="card-2-6">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1216,10 +874,6 @@
       <p class="source">Source: <span data-fill="charts.s2_6_program_comparison.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.7. Two family cards, plain HTML: nothing is drawn by charts.js. Every amount is filled from
-         "s2_7_two_families"; the words (who the family is, what each row is called) are here. Family 1 is in
-         CCAP's green and Family 2 in Westchester Works' purple, the same two colors as on pages 2.6 and 2.8.
-         The two walking families are picture files, colored here. -->
     <article class="card" id="card-2-7">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1292,13 +946,6 @@
       <p class="source">Source: <span data-fill="charts.s2_7_two_families.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.8. One row per household size, drawn by charts.js (drawIncomeLimits) from "s2_8_income_limits":
-         a green bar to the CCAP limit, a pale band on to the Westchester Works limit, which ends in a dot,
-         and both amounts. Instead of a key, the names are written on the chart (the Bulletin's pointer
-         bubble is here; the other two names are in charts.js Settings). Each row is a button: pressing
-         one keeps it in color, turns the others pale and writes its two limits in the line under the
-         chart; pressing it again brings every row back. On a screen too narrow for the amounts to fit in
-         the bars, each row has its names and amounts written under it instead. -->
     <article class="card" id="card-2-8">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Child Care</div>
@@ -1324,15 +971,12 @@
             <div class="rb-rows"></div>
             <div class="rb-axis" aria-hidden="true"></div>
           </div>
-          <p class="view-hint placeholder" id="income-limits-status" aria-live="polite">[PLACEHOLDER] Click a household size to read its two limits. Click it again to see all four.</p>
+          <p class="view-hint" id="income-limits-status" aria-live="polite">Click a household size to read its two limits. Click it again to see all four.</p>
         </div>
       </div>
       <p class="source">Source: <span data-fill="charts.s2_8_income_limits.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.9: a quotation (a fixed fact; see the comment at the top). "centered" sets the words in the
-         middle of the bubble, with a dash before the speaker's name and her role on a line of its own, as
-         on this page of the Bulletin. -->
     <aside class="quote-card centered" id="card-2-9" aria-label="Quotation, Bulletin page 2.9">
       <div class="figure" style="--figure: url(resources/silhouettes/parent-holding-child.svg)" role="img" aria-label="Parent holding a young child (silhouette)"></div>
       <div class="bubble">
@@ -1344,7 +988,6 @@
       <p class="source">Source: Westchester County Board of Legislators, Public Input Session on the Fiscal Year 2026 County Budget, public testimony transcript (2025).</p>
     </aside>
 
-    <!-- Part 2 -->
     <div class="part" id="part-2-2">
       <div class="part-heading"><span class="kicker">Part 2</span><h3>Early Education</h3></div>
       <p class="part-text">Quality early care and quality early education go hand in hand. This section starts at Grade 3, where
@@ -1352,11 +995,6 @@
          Early Intervention and Universal Pre-K — to consider where these earlier investments will bring the most benefit.</p>
     </div>
 
-    <!-- Page 2.11. Four sideways bars drawn by charts.js (drawThirdGrade) from "s2_11_third_grade": the share
-         of third graders proficient in each subject, in two districts. Each district's name is written in
-         its bars. The two boxed statements under the chart are here; they carry the two colors, so they
-         are the key and no other is shown. The three student figures behind the bars are picture files
-         (the first is the right-hand figure of a file that holds two), in a quiet solid gray. -->
     <article class="card" id="card-2-11">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1396,9 +1034,6 @@
       <p class="source">Source: <span data-fill="charts.s2_11_third_grade.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.12. A table of words, typed as the Bulletin prints it (fixed facts: see the comment at the top).
-         The one number in the text box, the gap in math, is filled from page 2.11's block. charts.js
-         (drawProgramsBeforeKindergarten) copies each heading onto its cells for the phone layout. -->
     <article class="card" id="card-2-12">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1458,10 +1093,6 @@
         guidance.</p>
     </article>
 
-    <!-- Page 2.13. Two lines drawn by charts.js (drawHeadStart) from "s2_13_head_start". The words that sit on
-         the chart are here: each line's name, as the Bulletin prints it, and the note about the year with
-         no figure. charts.js puts each name just above its line at the left, and the note at the foot of
-         the dotted stretch. There is no key. -->
     <article class="card" id="card-2-13">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1499,12 +1130,6 @@
         on prekindergarten expansion and the conversion of seats to Early Head Start.</p>
     </article>
 
-    <!-- Pages 2.14 and 2.16 are the same picture, drawn by one function in charts.js (drawOutcomeLines) from
-         "s2_14_early_intervention_exits" and "s2_16_preschool_exits": three lines, one per outcome, in the
-         same three colors on both cards, each with its first and its latest value written beside it. The
-         key sits on the chart, top right, as in the Bulletin, and its three entries are buttons: pressing
-         one keeps that line in color with every year's value written on it and turns the other two gray;
-         pressing it again brings all three back. (On a narrow screen the key sits above the chart.) -->
     <article class="card" id="card-2-14">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1527,15 +1152,12 @@
             <canvas id="chart-ei-exits"></canvas>
             <div class="chart-key chart-note" id="key-ei-exits" role="group" aria-label="Choose one outcome to follow"></div>
           </div>
-          <p class="view-hint placeholder">[PLACEHOLDER] Click an outcome in the key to follow it year by year. Click it again to see all three.</p>
+          <p class="view-hint">Click an outcome in the key to follow it year by year. Click it again to see all three.</p>
         </div>
       </div>
       <p class="source">Source: <span data-fill="charts.s2_14_early_intervention_exits.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.15. Bars drawn by charts.js (drawTherapists) from "s2_15_therapists", in the Bulletin's purple,
-         every bar with its count above it. The scale is the Bulletin's: it starts well above zero (at
-         11,500), so the bars show the change from year to year, not the size of the workforce. -->
     <article class="card" id="card-2-15">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1566,8 +1188,6 @@
       <p class="source">Source: <span data-fill="charts.s2_15_therapists.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.16: the same picture as page 2.14 (see the note above that card). It starts in the first year
-         the warehouse holds; the two ranges in the text box are filled from the block. -->
     <article class="card" id="card-2-16">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1596,18 +1216,12 @@
             <canvas id="chart-preschool-exits"></canvas>
             <div class="chart-key chart-note" id="key-preschool-exits" role="group" aria-label="Choose one outcome to follow"></div>
           </div>
-          <p class="view-hint placeholder">[PLACEHOLDER] Click an outcome in the key to follow it year by year. Click it again to see all three.</p>
+          <p class="view-hint">Click an outcome in the key to follow it year by year. Click it again to see all three.</p>
         </div>
       </div>
       <p class="source">Source: <span data-fill="charts.s2_16_preschool_exits.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 2.17, full width with no text box, as in the Bulletin: a lead sentence, a two-slice pie, a circle
-         with children's figures, and the filled trend with its words. charts.js (drawUniversalPreK) draws
-         the pie and the trend from "s2_17_universal_pre_k". The year buttons (written by charts.js, one per
-         school year in the data) show the same picture for an earlier year: the pie turns, the trend marks
-         that year, and every number here that is filled from "latest" (the lead sentence, the pie's two
-         shares, the circle, the note) changes to the year chosen. Nothing changes size or place. -->
     <article class="card" id="card-2-17">
       <div class="card-head">
         <div class="kicker">Chapter 2 · Early Education</div>
@@ -1630,7 +1244,6 @@
                 (<span data-fill="charts.s2_17_universal_pre_k.latest.four_year_olds_served"></span>) were enrolled in UPK.</strong></p>
             </div>
             <div class="pie prek-pie" id="pie-prek">
-              <!-- charts.js draws the two slices and puts these labels on them -->
               <span class="pie-label" data-slice="enrolled"><strong data-fill="charts.s2_17_universal_pre_k.latest.served_whole" data-format="pct0"></strong>Were<br>enrolled<br>in Pre-K</span>
               <span class="pie-label" data-slice="not"><strong data-fill="charts.s2_17_universal_pre_k.latest.not_served_whole" data-format="pct0"></strong>Were not<br>enrolled<br>in Pre-K</span>
             </div>
@@ -1668,10 +1281,6 @@
     <div class="continue"><a class="btn-continue" href="#chapter-3">Continue to Chapter 3 →</a></div>
   </section>
 
-
-  <!-- ===================================================================
-       6. CHAPTER 3 · Child Well-Being & Opportunity
-       =================================================================== -->
   <section class="chapter" id="chapter-3" role="tabpanel" aria-labelledby="tab-chapter-3" hidden>
 
     <div class="chapter-cover">
@@ -1693,20 +1302,12 @@
       </div>
     </div>
 
-    <!-- Part 1 -->
     <div class="part" id="part-3-1">
       <div class="part-heading"><span class="kicker">Part 1</span><h3>Poverty &amp; Housing</h3></div>
       <p class="part-text">Westchester is one of New York's wealthiest counties. Even so, about one in nine school-age children
          lives below the federal poverty line, and nearly two thirds of them live in just four communities.</p>
     </div>
 
-    <!-- Page 3.3. No text box, as on the Bulletin's page. Left: a map of Westchester (charts.js draws it from
-         data/Geography.json) with the four communities in teal and named, and the orange circle over it. Right:
-         the Bulletin's headline sentence (its page title), the sentence about the poverty level and the table.
-         Pointing at a community on the map, or at its row in the table, lights up both. The poverty level
-         ("$31,200") is typed as the Bulletin prints it (see the list at the top). The card's own title is a
-         short one, like every other card's; the Bulletin's sentence sits inside the card, as on pages 1.3 and
-         2.17. -->
     <article class="card" id="card-3-3">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Poverty &amp; Housing</div>
@@ -1737,7 +1338,7 @@
               <div class="table-frame">
                 <table class="places-table" id="table-four-places">
                   <thead><tr><th scope="col">Community</th><th scope="col">Children <span class="keep-together">5-17</span></th><th scope="col">Number in Poverty</th><th scope="col">Poverty Rate</th></tr></thead>
-                  <tbody><!-- charts.js writes one row per community, from data.json --></tbody>
+                  <tbody> </tbody>
                 </table>
               </div>
             </div>
@@ -1747,10 +1348,6 @@
       <p class="source">Source: <span data-fill="charts.s3_3_four_communities.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.4. One line drawn by charts.js (drawHomelessRate) from "s3_4_homeless_rate". The words on the chart
-         are here: the three points' words, the pandemic years' dates (typed; see the list at the top), the small
-         table, and the orange box right under the years. charts.js puts each in place, each point's words
-         centered on its point. -->
     <article class="card" id="card-3-4">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Poverty &amp; Housing</div>
@@ -1806,11 +1403,6 @@
       <p class="source">Source: <span data-fill="charts.s3_4_homeless_rate.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.5. The Bulletin's table. Its rows and words are here; the numbers are filled from
-         "s3_5_living_situations", and charts.js (drawLivingSituations) writes the two change columns and marks the
-         rows whose count rose (cream, rust words, an arrow up) and fell (a gray arrow down). The words under
-         "Doubled up" are typed (see the list at the top). As in the Bulletin, the totals row ends after the two
-         years. -->
     <article class="card" id="card-3-5">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Poverty &amp; Housing</div>
@@ -1863,11 +1455,6 @@
       <p class="source">Source: <span data-fill="charts.s3_5_living_situations.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.6. Pairs of bars drawn by charts.js (drawHomelessByRace) from "s3_6_homeless_by_race", in the manner
-         of page 1.4: the earlier year pale, the latest in full color, the value above each bar. Three of the five
-         pairs are too short to hold their years, so the two years are written under every pair instead. Above each
-         pair, the change under a small solid triangle (rust for a rise, gray for a fall). The card's title is the
-         Bulletin's, shortened to one line. -->
     <article class="card" id="card-3-6">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Poverty &amp; Housing</div>
@@ -1894,12 +1481,6 @@
       <p class="source">Source: <span data-fill="charts.s3_6_homeless_by_race.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.7. Two charts whose titles end on one level. Left: two upright bars on a scale of 0 to 100% (plain
-         HTML; drawGraduationAndCities sets their heights and writes the gray lines). Right: the map of page 3.3
-         with each community's count of homeless students under its name, the names in the same places as on 3.3.
-         Pointing at a community lights up its place and its name. As the Bulletin prints it, both titles carry the
-         map's year (the graduation numbers are for the class that finished in the year after: see the source
-         line). -->
     <article class="card" id="card-3-7">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Poverty &amp; Housing</div>
@@ -1941,7 +1522,6 @@
       <p class="source">Source: <span data-fill="charts.s3_7_graduation_and_cities.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Part 2 -->
     <div class="part" id="part-3-2">
       <div class="part-heading"><span class="kicker">Part 2</span><h3>Child Health &amp; Welfare</h3></div>
       <p class="part-text">Data trends do not show what children experienced. Often, when a legal standard changes, the data will
@@ -1951,10 +1531,6 @@
          that we present each trend twice, first to show the change and then to show the impact.</p>
     </div>
 
-    <!-- Page 3.9. One line drawn by charts.js (drawAbuseFindings) from "s3_9_abuse_findings": pale before the year
-         the evidence standard changed, full color after it, with those years shaded. The circle and the gray box
-         are here; charts.js puts them on the chart, the circle in the empty space just left of the shaded years.
-         "2022: the evidence standard was raised" is typed (see the list at the top). -->
     <article class="card" id="card-3-9">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Child Health &amp; Welfare</div>
@@ -1998,11 +1574,6 @@
       <p class="source">Source: <span data-fill="charts.s3_9_abuse_findings.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.10. Two lines drawn by charts.js (drawDomesticViolence) from "s3_10_domestic_violence", each named on
-         the chart in the Bulletin's words (the names are here; charts.js puts each above its line, or shows the key
-         "legend-dv" above the chart instead where the chart is too narrow for the names). The years since the rise
-         began are shaded. The circle and the short list sit in a column to the right of the chart; each line of the
-         list carries a dot in its line's color. -->
     <article class="card" id="card-3-10">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Child Health &amp; Welfare</div>
@@ -2052,10 +1623,6 @@
       <p class="source">Source: <span data-fill="charts.s3_10_domestic_violence.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.11. Three bars of 100% drawn by charts.js (drawFosterCare) from "s3_11_foster_care", the share written
-         in each part and a thin white gap between the parts. The three names stand in for a key: charts.js puts
-         each right above its part of the first bar. The two orange boxes under the bars, no wider than the bars,
-         point up at the parts of the latest bar they are about. -->
     <article class="card" id="card-3-11">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Child Health &amp; Welfare</div>
@@ -2104,12 +1671,6 @@
       <p class="source">Source: <span data-fill="charts.s3_11_foster_care.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.12. Bars that run sideways (plain HTML, drawSelfHarm), one per age group, from "s3_12_self_harm",
-         each value inside its bar's end, on gray lines with a scale under them. THE NUMBERS ARE TYPED from the
-         Bulletin in build_data.py Settings (SELF_HARM_VISITS), not read from the warehouse: NYSDOH's own table is
-         not in it yet (see the list at the top). The small heading "AGES" and the two circles are here; charts.js
-         puts the circles in the empty part of the chart, clear of each other's words, and joins the first to its
-         bar with a line (under the bars where the chart is too narrow). "call or text 988" is typed. -->
     <article class="card" id="card-3-12">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Child Health &amp; Welfare</div>
@@ -2147,11 +1708,6 @@
       <p class="source">Source: <span data-fill="charts.s3_12_self_harm.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.13. A scatter drawn by charts.js (drawWeightAndDisadvantage) from "s3_13_weight_and_disadvantage": one
-         dot per school district in the dashboard's blue, each named on a white patch, the lowest and highest in
-         magenta, and the line of best fit. Pointing at a dot shows its district's two numbers; the other dots step
-         back. The key is here; charts.js puts it on the chart, or above the chart where the chart is too narrow to
-         hold both the key and the names. -->
     <article class="card" id="card-3-13">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Child Health &amp; Welfare</div>
@@ -2181,7 +1737,6 @@
       <p class="source">Source: <span data-fill="charts.s3_13_weight_and_disadvantage.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Part 3 -->
     <div class="part" id="part-3-3">
       <div class="part-heading"><span class="kicker">Part 3</span><h3>Education &amp; Opportunity</h3></div>
       <p class="part-text">This section follows one question through a child's school years: does the gap that opens in the early
@@ -2189,11 +1744,6 @@
          the diploma is the most forgiving of them.</p>
     </div>
 
-    <!-- Page 3.15. Plain HTML bars (drawScoresByDistrict) from "s3_15_scores_by_district": the Bulletin's five
-         districts, each with its English and AP bars on a gray 100% track, and a slim solid wedge from the most to
-         the least disadvantaged. The two measure names are written on the first district's tracks (the Bulletin's
-         key); they are here. The menu under the chart, lined up with the bars, adds one more district, in its place
-         by economic disadvantage; the rows tighten to make room for it, so the card keeps its height. -->
     <article class="card" id="card-3-15">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Education &amp; Opportunity</div>
@@ -2228,10 +1778,6 @@
       <p class="source">Source: <span data-fill="charts.s3_15_scores_by_district.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.16. Two lines across three measures, drawn by charts.js (drawTestGap) from "s3_16_test_gap", with the
-         space between them filled (behind both lines). The names of the two groups and the three orange boxes are
-         here; charts.js puts each name beside its line's first point (or shows the key "legend-gap" above the
-         chart instead where the chart is too narrow for them) and each box in the gap, clear of the points. -->
     <article class="card" id="card-3-16">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Education &amp; Opportunity</div>
@@ -2267,12 +1813,6 @@
       <p class="source">Source: <span data-fill="charts.s3_16_test_gap.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.17. Two sets of bars that run sideways (plain HTML, drawChronicAbsence), from "s3_17_chronic_absence",
-         each with the dashed "All students" line and each value inside its bar's end. The year buttons sit at the
-         left, right above the charts they change. They show another school year: the bars grow or shrink to it on
-         ONE scale that holds every year, and change places if their order changes; the titles' year changes with
-         them. The text box stays on the latest year, the year the Bulletin's words describe. "about 18 days a year"
-         is typed. -->
     <article class="card" id="card-3-17">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Education &amp; Opportunity</div>
@@ -2309,13 +1849,6 @@
       <p class="source">Source: <span data-fill="charts.s3_17_chronic_absence.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 3.18. Two charts of thick bars that run sideways (plain HTML, drawSuspensions), from "s3_18_suspensions",
-         their titles and their rows on the same levels. Left, by race and ethnicity, with the dashed countywide
-         line; its year buttons, right under its title in two rows as wide as the chart (the first cell says what
-         they are), show another school year (the bars grow or shrink to it on ONE scale that holds every year, the
-         title's year changes with them; the text box stays on the latest year, the year the Bulletin's words
-         describe). Right, the five districts the Bulletin shows, in its blue and gray, with a line for the user to
-         write about what the gray bars stand for. -->
     <article class="card" id="card-3-18">
       <div class="card-head">
         <div class="kicker">Chapter 3 · Education &amp; Opportunity</div>
@@ -2347,8 +1880,6 @@
             <div>
               <h3>Westchester School Districts with Highest Suspension Rates,
                 <span data-fill="charts.s3_18_suspensions.districts.school_year_in_long" data-format="raw"></span></h3>
-              <p class="note placeholder row-2" id="note-gray-districts">[PLACEHOLDER] Gray bars: what sets Elmsford Union Free and Greenburgh
-                Central apart from the three districts in blue.</p>
               <div class="hbars thick districts has-ref row-3" id="bars-suspension-districts"></div>
             </div>
           </div>
@@ -2361,10 +1892,6 @@
     <div class="continue"><a class="btn-continue" href="#chapter-4">Continue to Chapter 4 →</a></div>
   </section>
 
-
-  <!-- ===================================================================
-       7. CHAPTER 4 · Youth, Ages 18 to 24
-       =================================================================== -->
   <section class="chapter" id="chapter-4" role="tabpanel" aria-labelledby="tab-chapter-4" hidden>
 
     <div class="chapter-cover">
@@ -2386,7 +1913,6 @@
       </div>
     </div>
 
-    <!-- Part 1 -->
     <div class="part" id="part-4-1">
       <div class="part-heading"><span class="kicker">Part 1</span><h3>Employment &amp; Earnings</h3></div>
       <p class="part-text">Westchester's unemployment rate is <span data-fill="charts.s4_3_youth_unemployment.older.rate" data-format="pct"></span>
@@ -2395,9 +1921,6 @@
          full-time paycheck covers the cost of living here.</p>
     </div>
 
-    <!-- Page 4.3. The Bulletin's three tiles, one inside the other: plain HTML, the words here, every number filled
-         from "s4_3_youth_unemployment". charts.js (drawYouthUnemployment) only gives each tile its hover box. The
-         tiles are a picture, not a measurement: their sizes are not in proportion to the three rates. -->
     <article class="card" id="card-4-3">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Employment &amp; Earnings</div>
@@ -2437,10 +1960,6 @@
       <p class="source">Source: <span data-fill="charts.s4_3_youth_unemployment.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 4.4. Three pairs of bars drawn by charts.js (drawUnemploymentByGender) from
-         "s4_4_unemployment_by_gender": the earlier period lighter, each bar's period in its foot and its rate
-         inside its top, as in the Bulletin. The key shows only where the bars are too narrow to hold their
-         period (a phone). The note under the chart is the Bulletin's. -->
     <article class="card" id="card-4-4">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Employment &amp; Earnings</div>
@@ -2478,11 +1997,6 @@
       <p class="source">Source: <span data-fill="charts.s4_4_unemployment_by_gender.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 4.5. The Bulletin's three solid tiles (words here, amounts filled from "s4_5_minimum_wage_and_rent"),
-         then its second chart: average monthly earnings by age group as sideways bars, drawn by charts.js
-         (drawMinimumWageAndRent), with a dashed line at the studio's rent. The two buttons show the Bulletin's three
-         age groups or every age group the Census Bureau reports: the bars slide to their places, the scale and the
-         card's size stay as they are. The words over the dashed line are the chart's "data-ref-words". -->
     <article class="card" id="card-4-5">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Employment &amp; Earnings</div>
@@ -2529,7 +2043,6 @@
       <p class="source">Source: <span data-fill="charts.s4_5_minimum_wage_and_rent.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Part 2 -->
     <div class="part" id="part-4-2">
       <div class="part-heading"><span class="kicker">Part 2</span><h3>Education &amp; Disconnected Youth</h3></div>
       <p class="part-text">Post-high school educational attainment is not consistently tracked; however, in this section we
@@ -2538,10 +2051,6 @@
          18- to 24-year-olds make up more than one in seven adult arrests.</p>
     </div>
 
-    <!-- Page 4.7. Two pies drawn as plain SVG by charts.js (drawEducationalAttainment) from
-         "s4_7_educational_attainment". The words are here: charts.js puts each large slice's words on the slice,
-         and each small slice's share on the slice with its name under the pie, joined by a short line, as in the
-         Bulletin. -->
     <article class="card" id="card-4-7">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Education &amp; Disconnected Youth</div>
@@ -2570,7 +2079,6 @@
               <div class="pie-fit">
                 <div>
                   <div class="pie share-pie" id="pie-diploma">
-                    <!-- charts.js draws the slices and puts these words on them -->
                     <span class="pie-label" data-slice="with"><strong data-fill="charts.s4_7_educational_attainment.diploma.with_whole" data-format="pct0"></strong>Have a<br>high school<br>diploma or GED</span>
                     <span class="pie-label on-wedge" data-slice="without"><strong data-fill="charts.s4_7_educational_attainment.diploma.without_whole" data-format="pct0"></strong></span>
                   </div>
@@ -2598,10 +2106,6 @@
       <p class="source">Source: <span data-fill="charts.s4_7_educational_attainment.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 4.8. One line drawn by charts.js (drawCommunityCollege) from "s4_8_community_college": the Bulletin's
-         seven years on its scale, each year's enrollment at its point. The two buttons show the Bulletin's years or
-         every fall the table holds: the chart pulls back to the earlier years, the scale of students stays as it is,
-         and the first year in the card's title follows. The text box speaks of the Bulletin's years. -->
     <article class="card" id="card-4-8">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Education &amp; Disconnected Youth</div>
@@ -2629,10 +2133,6 @@
       <p class="source">Source: <span data-fill="charts.s4_8_community_college.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 4.9. The Bulletin's two small charts, one under the other, each two thick sideways bars drawn by
-         charts.js (drawYoungAdultsAndJustice) from "s4_9_young_adults_and_justice": the lighter bar is the share of
-         the population, the full-color bar the share of arrests or of those in state custody. The bars' names are
-         BAR_NAMES_4_9 in charts.js Settings (the Bulletin's own words). -->
     <article class="card" id="card-4-9">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Education &amp; Disconnected Youth</div>
@@ -2664,11 +2164,6 @@
       <p class="source">Source: <span data-fill="charts.s4_9_young_adults_and_justice.source" data-format="raw"></span></p>
     </article>
 
-    <!-- Page 4.10. Pairs of bars drawn by charts.js (drawDisconnectedYouth) from "s4_10_disconnected_youth": the
-         earlier period lighter, each rate above its bar, the two periods written in the feet of the first pair, as
-         in the Bulletin. The two buttons show the rates by race and ethnicity (the Bulletin's chart) or by age (the
-         two age groups the text box quotes): the bars sink, the groups change and the new bars rise, on one scale
-         for both. The words "by race and ethnicity" in the title follow the button. -->
     <article class="card" id="card-4-10">
       <div class="card-head">
         <div class="kicker">Chapter 4 · Education &amp; Disconnected Youth</div>
@@ -2708,217 +2203,239 @@
     <div class="continue"><a class="btn-continue" href="#map">Explore the community map →</a></div>
   </section>
 
-
-  <!-- ===================================================================
-       8. COMMUNITY MAP  (Layer 3)
-       Westchester's municipalities and public school districts, with 19 measures to pick from. Laid out like the
-       suspensions dashboard's "Find your district" tab: one sentence with the result, the fields, the map with
-       its key on the left, the panel on the right, one source line. Drawn by charts.js part 6 from data.json's
-       "map" block and data/Geography.json.
-       =================================================================== -->
   <section class="chapter" id="map" role="tabpanel" aria-labelledby="tab-map" hidden>
-    <div class="chapter-cover">
+    <div class="chapter-cover cmap-cover">
       <div class="cover-band">
         <div>
-          <div class="kicker">Community map</div>
-          <h2>Westchester, community by community</h2>
+          <div class="kicker">Westchester, community by community</div>
+          <h2>Community Map &amp; Data Explorer</h2>
         </div>
-      </div>
-      <div class="cover-intro cmap-intro">
-        <!-- The lowest and the highest place for what the map shows, worked out by charts.js (cmapLead) -->
-        <p class="cmap-lead" id="cmap-lead"></p>
       </div>
     </div>
-    <!-- charts.js part 6 (drawCommunityMap) fills every part below from data.json's "map" block and
-         data/Geography.json: nothing a reader sees here is typed, except the labels of the fields. -->
+
     <div class="cmap" id="community-map">
-      <div class="cmap-fields">
-        <div class="cmap-row">
-          <div class="cmap-field cmap-show">
-            <label class="cmap-label" for="cmap-measure">Show</label>
-            <select class="cmap-select" id="cmap-measure"></select>
-          </div>
-          <div class="cmap-field" id="cmap-for-set" role="group" aria-labelledby="cmap-for-label">
-            <span class="cmap-label" id="cmap-for-label">For</span>
-            <div class="cmap-buttons" id="cmap-for"></div>
-          </div>
-        </div>
-        <div class="cmap-row">
-          <div class="cmap-field" id="cmap-kinds-set" role="group" aria-labelledby="cmap-kinds-label">
-            <span class="cmap-label" id="cmap-kinds-label">Map by</span>
-            <div class="cmap-buttons" id="cmap-kinds"></div>
-          </div>
-          <div class="cmap-field cmap-find">
-            <label class="cmap-label" for="cmap-search">Find a place</label>
-            <input type="search" id="cmap-search" placeholder="A city, town, village or school district" autocomplete="off"
-                   role="combobox" aria-expanded="false" aria-controls="cmap-found" aria-autocomplete="list">
-            <ul class="cmap-found" id="cmap-found" role="listbox" hidden></ul>
-          </div>
-          <div class="cmap-field cmap-more-field">
-            <button type="button" class="cmap-more" id="cmap-more" aria-expanded="false" aria-controls="cmap-explore">Explore more</button>
-          </div>
-        </div>
+      <div class="cmap-controls" id="cmap-top">
+        <div class="cmap-subjects" id="cmap-subjects" role="group" aria-label="Category"></div>
+        <div class="cmap-fields" id="cmap-fields"></div>
+        <p class="cmap-said" id="cmap-said" role="status" hidden></p>
       </div>
-      <!-- "Explore more": closed at first. Closing it goes back to the simple view (the latest year, the map, no comparison). -->
-      <div class="cmap-explore" id="cmap-explore" hidden>
-        <div class="cmap-years" id="cmap-years-row">
-          <label class="cmap-label" for="cmap-year">Year</label>
-          <button type="button" class="cmap-play" id="cmap-play" aria-label="Play the years"></button>
-          <div class="cmap-slider">
-            <input type="range" id="cmap-year" min="0" max="1" step="1" value="1">
-            <div class="cmap-ticks" id="cmap-ticks" aria-hidden="true"></div>
+
+      <article class="cmap-card" id="cmap-card">
+        <div class="cmap-body">
+          <div class="cmap-left">
+            <div class="cmap-map" id="cmap-map"></div>
+            <div class="cmap-legend" id="cmap-legend"></div>
           </div>
-          <output class="cmap-year-now" id="cmap-year-now" for="cmap-year"></output>
+          <div class="cmap-right">
+            <select class="cmap-select quiet cmap-view" id="cmap-view" aria-label="Chart" hidden></select>
+            <div class="cmap-lead" id="cmap-lead" aria-live="polite"></div>
+            <div class="cmap-chart-key legend" id="cmap-chart-key" hidden></div>
+            <div class="cmap-chart" id="cmap-chart-box"><canvas id="cmap-chart"></canvas></div>
+            <div class="cmap-foot" id="cmap-foot">
+              <p class="note cmap-note" id="cmap-note"></p>
+              <div class="cmap-foot-row">
+                <p class="source" id="cmap-source"></p>
+                <span class="cmap-done" id="cmap-done" role="status"></span>
+                <select class="cmap-select quiet" id="cmap-more" aria-label="More about this view, and ways to take it with you">
+                  <option value="">More…</option>
+                  <option value="about">About this measure</option>
+                  <option value="link">Copy a link to this view</option>
+                  <option value="cite">Cite this view</option>
+                  <option value="numbers">Download the numbers (CSV)</option>
+                  <option value="picture">Download a picture (PNG)</option>
+                </select>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="cmap-tools">
-          <button type="button" class="cmap-tool" id="cmap-table-button" aria-pressed="false">View as table</button>
-          <button type="button" class="cmap-tool" id="cmap-link-button">Copy link to this view</button>
+        <div class="cmap-more-wrap">
+          <div class="cmap-more-box" id="cmap-more-box" hidden>
+            <div class="cmap-more-head">
+              <strong id="cmap-more-name"></strong>
+              <button type="button" class="cmap-text-button" data-copy>Copy</button>
+              <button type="button" class="cmap-text-button" data-close>Close</button>
+            </div>
+            <p id="cmap-more-text"></p>
+          </div>
         </div>
-      </div>
-      <p class="cmap-said" id="cmap-said" role="status"></p>
-      <div class="cmap-main">
-        <div class="cmap-left">
-          <div class="cmap-map" id="cmap-map"></div>
-          <div class="cmap-table" id="cmap-table" hidden></div>
-          <div class="cmap-legend" id="cmap-legend"></div>
-        </div>
-        <aside class="cmap-card" id="cmap-card" aria-live="polite"></aside>
-      </div>
-      <p class="note" id="cmap-star" hidden></p>
-      <p class="source" id="cmap-source"></p>
+        <div class="visually-hidden" id="cmap-table"></div>
+      </article>
     </div>
   </section>
 
-
-  <!-- ===================================================================
-       9. ABOUT THE DATA
-       =================================================================== -->
   <section class="about" id="about">
     <h2>About the data</h2>
-    <p class="placeholder">
-      <strong>Source.</strong> [PLACEHOLDER] Every number on this page comes from the publishers named under each chart
+    <p>
+      <strong>Source.</strong> Every number on this page comes from the publishers named under each chart
       (the U.S. Census Bureau's American Community Survey, the New York State Education Department, the Child Care
       Council of Westchester and the others), rebuilt by WCA from the publishers' own files and checked against the
       2026 Data Bulletin.
     </p>
-    <p class="placeholder">
-      <strong>Estimates.</strong> [PLACEHOLDER] Census figures are survey estimates with a margin of error; small
+    <p>
+      <strong>Estimates.</strong> Census figures are survey estimates with a margin of error; small
       places and small groups have wide margins, and a one-year change inside the margin is not a real change.
     </p>
-    <p class="placeholder">
-      <strong>Rounding and definitions.</strong> [PLACEHOLDER] Rates round half up. Where "Westchester" means the school
+    <p>
+      <strong>Rounding and definitions.</strong> Rates round half up. Where "Westchester" means the school
       districts added together rather than the county as a whole, the chart's source line says so.
     </p>
     <h3>Chapter 1, chart by chart</h3>
-    <ul class="placeholder">
-      <li><strong>Population and race (pages 1.3 and 1.4).</strong> [PLACEHOLDER] One-year estimates from the American
+    <ul>
+      <li><strong>Population and race (pages 1.3 and 1.4).</strong> One-year estimates from the American
         Community Survey. "Low income" means a family income below twice the federal poverty level, among the children
         and youth whose income the survey measured. The race and ethnicity groups overlap: Hispanic or Latino residents
         can be of any race, and are also counted in the Asian, Black and Multiracial groups; "White" leaves them out.</li>
-      <li><strong>Births and young children (1.5).</strong> [PLACEHOLDER] Births are to Westchester residents, wherever
+      <li><strong>Births and young children (1.5).</strong> Births are to Westchester residents, wherever
         the baby was born. The Census Bureau published no standard one-year estimates for 2020, so the line of children
         under 5 skips that year.</li>
-      <li><strong>Family income (1.7, 1.10, 1.11).</strong> [PLACEHOLDER] The median income of families with their own
+      <li><strong>Family income (1.7, 1.10, 1.11).</strong> The median income of families with their own
         children under 18, in each year's dollars (not adjusted for inflation). Page 1.11's "annual income for a family"
         is the median of all families. The ALICE Household Survival Budget is United For ALICE's estimate of what the
         basics cost a household of that size in Westchester.</li>
-      <li><strong>Family composition (1.8).</strong> [PLACEHOLDER] Shares of families with children under 18, not of
+      <li><strong>Family composition (1.8).</strong> Shares of families with children under 18, not of
         children. One-year estimates where the Census Bureau publishes them; five-year estimates, marked *, for the
         smaller groups. Hover over a bar for its margin of error.</li>
-      <li><strong>Poverty rates (1.9).</strong> [PLACEHOLDER] One-year estimates. A dagger (†) marks a rate whose margin
+      <li><strong>Poverty rates (1.9).</strong> One-year estimates. A dagger (†) marks a rate whose margin
         of error is large next to the rate itself; a change between two such rates may not be a real change.</li>
-      <li><strong>Rent (1.10, 1.11).</strong> [PLACEHOLDER] Zillow's Observed Rent Index for Westchester County: the
+      <li><strong>Rent (1.10, 1.11).</strong> Zillow's Observed Rent Index for Westchester County: the
         typical asking rent of homes listed for rent, in January of each year. Zillow revises all its past figures every
         month, so every rent here comes from one release, that of
         <span data-fill="charts.s1_10_rent_and_child_care.rent_release" data-format="raw"></span>. Its file starts in
         January 2015, so January 2015 stands in for 2014.</li>
-      <li><strong>Child care (1.10, 1.11).</strong> [PLACEHOLDER] The Child Care Council of Westchester's average
+      <li><strong>Child care (1.10, 1.11).</strong> The Child Care Council of Westchester's average
         monthly cost of care for an infant at a child care center.</li>
-      <li><strong>Prices and inflation (1.11, 1.12).</strong> [PLACEHOLDER] Each year's price is the average of its
+      <li><strong>Prices and inflation (1.11, 1.12).</strong> Each year's price is the average of its
         months, across U.S. cities (Bureau of Labor Statistics). Electricity is 600 kWh at the average price per kWh.
         Gasoline is New York State's average for all grades (Energy Information Administration). "Most current" is the
         latest month on file. Inflation is the Consumer Price Index against the same month a year earlier; October 2025
         was never published.</li>
-      <li><strong>Other signs of distress (1.13).</strong> [PLACEHOLDER] Food insecurity and poverty are Feeding
+      <li><strong>Other signs of distress (1.13).</strong> Food insecurity and poverty are Feeding
         America's estimates for eight communities. SNAP recipients are the people receiving benefits each July. The
         premium is KFF's benchmark for the health insurance marketplace: the second-lowest-cost silver plan for a
         40-year-old, per month.</li>
-      <li><strong>Homeless children (1.14).</strong> [PLACEHOLDER] The school count (NYSED, through NYS-TEACHS) is every
+      <li><strong>Homeless children (1.14).</strong> The school count (NYSED, through NYS-TEACHS) is every
         student identified as homeless at any time in a school year, including families doubled up with others. HUD's
         count is the children under 18 found on one night in January, in shelters or unsheltered; its 2021 count was a
         partial one.</li>
-      <li><strong>Credit card debt (1.16).</strong> [PLACEHOLDER] The average credit card balance per person with a
+      <li><strong>Credit card debt (1.16).</strong> The average credit card balance per person with a
         credit report in New York State, in the last quarter of each year, in that year's dollars (Federal Reserve Bank
         of New York).</li>
     </ul>
     <h3>Chapter 2, chart by chart</h3>
-    <ul class="placeholder">
-      <li><strong>Infant care (pages 2.3 and 2.4).</strong> [PLACEHOLDER] The Child Care Council of Westchester's
+    <ul>
+      <li><strong>Infant care (pages 2.3 and 2.4).</strong> The Child Care Council of Westchester's
         average monthly cost of care for one infant at a child care center, in each year's dollars (not adjusted for
         inflation). The Council published no figure for
         <span data-fill="charts.s2_3_infant_care_cost.missing_years.0" data-format="raw"></span>. Page 2.4 sets a year of
         that care (twelve months) against the median income of families with their own children under 18. The
         <span data-fill="charts.s2_4_infant_care_share.benchmark_pct" data-format="pct0"></span> benchmark is the share of
         income the U.S. Department of Health and Human Services calls affordable.</li>
-      <li><strong>Tax credits (2.5).</strong> [PLACEHOLDER] Each amount is the most a family can receive, for the tax
+      <li><strong>Tax credits (2.5).</strong> Each amount is the most a family can receive, for the tax
         year named. The amounts are the Bulletin's, from the sources named under the table; they are not in a data
         table.</li>
-      <li><strong>Child care programs (2.6 to 2.8).</strong> [PLACEHOLDER] The Child Care Assistance Program's income
+      <li><strong>Child care programs (2.6 to 2.8).</strong> The Child Care Assistance Program's income
         limit is 85% of the state median income for a household of that size, in effect
         <span data-fill="charts.s2_8_income_limits.effective" data-format="raw"></span>. The Westchester Works limit is
         four times the federal poverty guideline. Limits are cut to whole dollars, never rounded up. The two families
         on page 2.7 are worked examples: two parents with one infant in care at a center, at the
         <span data-fill="charts.s2_7_two_families.year" data-format="raw"></span> cost. Page 2.8's scale starts at
         $70,000, not at $0, as the Bulletin's does.</li>
-      <li><strong>Third grade (2.11).</strong> [PLACEHOLDER] New York State's grade 3 tests in English language arts
+      <li><strong>Third grade (2.11).</strong> New York State's grade 3 tests in English language arts
         and math, <span data-fill="charts.s2_11_third_grade.school_year" data-format="raw"></span>: the share of tested
         students at level 3 or higher (proficient). Median family income is the American Community Survey's five-year
         estimate (<span data-fill="charts.s2_11_third_grade.income_period" data-format="raw"></span>) for each school
         district. The Census Bureau reports any median above $250,000 only as "$250,000 or more";
         <span data-fill="charts.s2_11_third_grade.districts_at_the_ceiling" data-format="raw"></span> Westchester
         districts are at that ceiling, Scarsdale among them.</li>
-      <li><strong>Head Start (2.13).</strong> [PLACEHOLDER] Children enrolled at any time in the program year, from the
+      <li><strong>Head Start (2.13).</strong> Children enrolled at any time in the program year, from the
         federal Program Information Report, for programs based in New York State. The report has no figures for
         <span data-fill="charts.s2_13_head_start.missing_years.0" data-format="raw"></span>.</li>
-      <li><strong>Early Intervention and preschool special education (2.14, 2.16).</strong> [PLACEHOLDER] Of the
+      <li><strong>Early Intervention and preschool special education (2.14, 2.16).</strong> Of the
         children who left the program, the share functioning at the level expected for their age, in each of three
         areas (federal indicators 3 and 7). Page 2.14 is Westchester County and page 2.16 is New York State; the years
         are federal fiscal years. On page 2.16, the share evaluated on time is the share of children evaluated within
         60 days of a parent's consent (indicator 11).</li>
-      <li><strong>Therapists (2.15).</strong> [PLACEHOLDER] The average number of therapists providing Early
+      <li><strong>Therapists (2.15).</strong> The average number of therapists providing Early
         Intervention services in New York State each year: a count of people, most of them part-time, read from the
         charts in The Children's Agenda's fact sheet. The scale starts at 11,500, not at 0, as the Bulletin's does.</li>
-      <li><strong>Pre-K (2.17).</strong> [PLACEHOLDER] New York State Education Department counts for Westchester's
+      <li><strong>Pre-K (2.17).</strong> New York State Education Department counts for Westchester's
         <span data-fill="charts.s2_17_universal_pre_k.districts" data-format="raw"></span> public school districts.
         "Enrolled" four-year-olds are those served in any state-funded pre-K program (Universal Pre-K and the state's
         other programs), each counted once. "Eligible" is the state's own estimate: 85% of kindergarten enrollment,
         less the four-year-olds in full-day special education preschool. The trend counts three- and four-year-olds,
         and its scale does not start at 0.</li>
     </ul>
-    <h3>The community map</h3>
-    <p class="placeholder">
-      [PLACEHOLDER] The map shows Westchester's municipalities or its public school districts, whichever a measure is
-      published for. Each municipality is one piece of the county's map: a city, a village, or a town that has no
-      villages. The part of a town outside its villages (in Cortlandt, Eastchester, Greenburgh, Mamaroneck, Mount
-      Pleasant and Ossining) is gray: the Census Bureau publishes a number for the whole town, its villages included,
-      but none for that part alone. School district numbers are for the public school districts that have an area of
-      their own. The sentence at the top names the lowest and the highest of every place with a number. The colors
-      split each measure's numbers into up to five steps, about a fifth of the places and years in each; the steps
-      stay the same in every year, so a place changes color only when its number crosses a step. A * marks a number
-      to read with care (the line under the map says why), a + a number that is "at least" that much, and gray a place
-      with no number. Census numbers are five-year estimates: each describes the whole period, and periods next to
-      each other share four years of answers. Each measure's source is named under the map; how its numbers were made
-      is under "Explore more", at the foot of the panel.
-    </p>
-    <p class="muted">
-      Data file built <span data-fill="meta.generated" data-format="raw"></span>.
+    <h3>Chapter 3, chart by chart</h3>
+    <ul>
+      <li><strong>Poverty in four communities (page 3.3).</strong> Five-year estimates from the American Community
+        Survey (2020 to 2024) for children ages 5 to 17. The four communities are Yonkers, Mount Vernon, New Rochelle
+        and White Plains.</li>
+      <li><strong>Homeless students (3.4 to 3.7).</strong> Students the New York State Education Department counts as
+        homeless during a school year, including those doubled up, that is, sharing housing with another household for
+        economic reasons. Rates are per 1,000 students enrolled. The living situations and the rates by race and
+        ethnicity (3.5 and 3.6) are the districts' counts added together, from figures WCA obtained under the Freedom
+        of Information Law. Graduation (3.7) is the four-year August cohort of 2025, the students who entered grade 9
+        in 2021. School district boundaries are not municipal boundaries.</li>
+      <li><strong>Child abuse reports (3.9).</strong> The share of reports that were substantiated, from the Office of
+        Children and Family Services' county profiles.</li>
+      <li><strong>Domestic violence (3.10).</strong> Victims reported to police, by their relationship to the
+        offender (Division of Criminal Justice Services). The State Police changed how they count victims in 2024, so
+        their 2024 counts should not be compared with earlier years.</li>
+      <li><strong>Foster care (3.11).</strong> The share of all the days children spent in foster care that were spent
+        in each kind of placement (Office of Children and Family Services).</li>
+      <li><strong>Self-harm (3.12).</strong> Emergency department visits for self-harm in Westchester County in 2022,
+        by age, from the State Department of Health's Suicide and Self-Harm Dashboard.</li>
+      <li><strong>Weight (3.13).</strong> The share of students classified as overweight or obese in each school
+        district, 2024-25 (State Department of Health), with enrollment data from the State Education Department.</li>
+      <li><strong>Test scores (3.15 and 3.16).</strong> Grades 3 to 8 tests (level 3 or higher is proficient),
+        Regents exams and Advanced Placement exams (a score of 3 or higher), by school district. Results the State
+        Education Department does not publish because too few students were tested are left out, not counted as zero.
+        District figures show a pattern across districts, not the cause of any one student's result.</li>
+      <li><strong>Chronic absenteeism (3.17).</strong> Students in grades 1 to 12 who were chronically absent, from
+        the State Education Department's School Report Card data, for Westchester's public school districts combined.
+        Student groups overlap and cannot be added together.</li>
+      <li><strong>Suspensions (3.18).</strong> By race and ethnicity: students suspended at least once, in or out of
+        school, out of the year's enrollment, from counts WCA obtained under the Freedom of Information Law. By
+        district: the State Education Department's out-of-school suspension rates for 2023-24.</li>
+    </ul>
+    <h3>Chapter 4, chart by chart</h3>
+    <ul>
+      <li><strong>Youth unemployment (pages 4.3 and 4.4).</strong> The unemployment rate of 20- to 24-year-olds, from
+        the American Community Survey (table B23001): one-year estimates for 2024 on page 4.3, five-year estimates by
+        gender on page 4.4. The survey's age groups do not separate 18- and 19-year-olds from 16- and 17-year-olds.</li>
+      <li><strong>Minimum wage and rent (4.5).</strong> An affordable rent is 30% of the gross income of a full-time
+        worker (2,080 hours a year) at Westchester's minimum wage. Rents are the federal Fair Market Rents for fiscal
+        year 2026. Earnings by age are average monthly earnings from the Census Bureau's Quarterly Workforce
+        Indicators, 2024.</li>
+      <li><strong>Education (4.7 and 4.8).</strong> Educational achievement is from the American Community Survey's
+        five-year microdata (2020 to 2024); the graduation rate is the State Education Department's for 2024-25.
+        Enrollment at SUNY Westchester Community College is the fall headcount of students taking courses for credit,
+        of all ages.</li>
+      <li><strong>Young adults and the justice system (4.9).</strong> Arrests are from the Division of Criminal
+        Justice Services for 2025; people in state custody are counted on March 31, 2026, by the county where they were
+        indicted (Department of Corrections and Community Supervision). Adult arrests are arrests of people 18 and
+        older.</li>
+      <li><strong>Disconnected youth (4.10).</strong> Young people ages 16 to 24 who are neither working nor in school,
+        from the American Community Survey's five-year microdata. Hispanic residents can be of any race, so the groups
+        overlap. The Census Bureau changed how it codes race in 2020, so compare race groups across the two periods
+        with caution.</li>
+    </ul>
+    <h3>The Community Map &amp; Data Explorer</h3>
+    <p>
+      The map shows Westchester's municipalities or its public school districts, whichever a measure is
+      published for. Each municipality is one piece of the county's map: a city, a village, or a town. Census numbers
+      are survey estimates: point at any of them to see its likely range (the estimate plus and minus the Census
+      Bureau's margin of error), and note that each five-year estimate describes its whole period. For the part of a
+      town that lies outside its villages (in Cortlandt, Eastchester, Greenburgh, Mamaroneck, Mount Pleasant and
+      Ossining) the Census Bureau publishes no number of its own. There the map shows a WCA estimate, marked "est.":
+      the whole town's count minus its villages' counts. Three of these (Mamaroneck, Mount Pleasant and Ossining)
+      are rougher, because one of their villages lies in two towns and had to be divided. A median cannot be worked
+      out that way, so for a median those areas show the whole town's figure, marked "town-wide". The map's colors
+      split each measure's numbers into up to five steps. A measure listed under "County-wide trends" has one number
+      for all of Westchester and is drawn as a line over time. Each measure's source is named under its chart.
     </p>
   </section>
 
-
-  <!-- ===================================================================
-       10. FOOTER
-       =================================================================== -->
   <footer class="page-footer">
     <div class="footer-grid">
       <div>
@@ -2935,12 +2452,11 @@
            and United Way of Westchester and Putnam.</p>
       </div>
     </div>
-    <p class="footer-line">© Westchester Children's Association · [PLACEHOLDER: licence for reuse, with attribution to WCA and the original data sources]</p>
+    <p class="footer-line">© 2026 Westchester Children's Association</p>
   </footer>
 
 </div>
 
-<!-- Scripts: the chart library first, then this page's code. -->
 <script src="resources/vendor/chart.umd.js"></script>
 <script src="charts.js"></script>
 </body>
