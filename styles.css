@@ -95,8 +95,15 @@
   --cmap-3:              var(--wca-blue-300);
   --cmap-4:              var(--wca-blue-500);
   --cmap-5:              var(--wca-blue-700);
+  --cmap-down-3:         var(--db-tile-brown);
+  --cmap-down-2:         var(--wca-orange);
+  --cmap-down-1:         var(--wca-orange-100);
+  --cmap-up-1:           var(--wca-blue-100);
+  --cmap-up-2:           var(--wca-blue-300);
+  --cmap-up-3:           var(--wca-blue-700);
   --cmap-none:           var(--db-map-base);
   --cmap-none-pale:      #F1F1F1;
+  --cmap-band:           #F2F4F8;
   --cmap-plain:          var(--db-remainder);
   --cmap-pick:           var(--ink);
   --cmap-place-1:        var(--wca-orange);
@@ -1517,6 +1524,25 @@ a.page-tag:hover, a.page-tag:focus { color: var(--wca-blue); border-color: var(-
 .cmap-lead-fine { margin-top: 4px !important; font-size: 13px; line-height: 1.4; color: var(--fine); }
 .cmap-lead-fine b { font-weight: 700; color: var(--ink); }
 .cmap-chart-key { flex: none; margin-top: 8px; }
+.cmap-chart-key.live { gap: 2px; margin-left: -7px; align-items: center; }
+.cmap-chart-key.live .legend-item { padding: 0 9px 0 7px; }
+.cmap-key-button {
+  --hue: var(--wca-blue); display: inline-flex; align-items: center; height: 26px; padding: 0 8px 0 6px; font: inherit; font-size: 14px;
+  line-height: 1; color: var(--fine); white-space: nowrap; background: none; border: 1px solid transparent; border-radius: 999px; cursor: pointer;
+}
+.cmap-key-button .swatch { background: var(--hue); transition: background-color 0.45s ease; }
+.cmap-key-button:hover { background: var(--wca-blue-tint); }
+.cmap-key-button:focus-visible { outline: 2px solid var(--wca-blue); outline-offset: 1px; }
+.cmap-key-button.lone { color: var(--ink); background: var(--wca-blue-tint); box-shadow: inset 0 0 0 1.5px var(--hue); }
+.cmap-key-button.quiet { color: var(--muted); }
+.cmap-key-button.quiet .swatch { background: var(--db-quiet); }
+@media (prefers-reduced-motion: reduce) { .cmap-key-button .swatch { transition: none; } }
+.cmap-groups-back {
+  position: absolute; left: 0; top: 0; z-index: 1; padding: 2px 0; font: inherit; font-size: 13.5px; font-weight: 600; color: var(--wca-blue);
+  background: none; border: 0; cursor: pointer;
+}
+.cmap-groups-back:hover { text-decoration: underline; }
+.cmap-groups-back:focus-visible { outline: 2px solid var(--wca-blue); outline-offset: 2px; }
 .cmap-chart { flex: 1 1 auto; position: relative; min-width: 0; min-height: 0; margin-top: 8px; }
 .cmap-chart > canvas { position: absolute; top: 0; left: 0; }
 .cmap-empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 16px; text-align: center; font-size: 14px; color: var(--fine); }
@@ -1843,6 +1869,7 @@ a.page-tag:hover, a.page-tag:focus { color: var(--wca-blue); border-color: var(-
   .cmap-right { margin-top: 16px; }
   .cmap-chart { flex: none; height: 330px; }
   .cmap-card.view-groups .cmap-chart { height: 420px; }
+  .cmap-card.view-groups.group-focus .cmap-chart { height: 280px; }
 }
 @media (max-width: 700px) {
   .cmap-band { padding: 20px 20px 18px; }
@@ -1861,6 +1888,7 @@ a.page-tag:hover, a.page-tag:focus { color: var(--wca-blue); border-color: var(-
   .cmap .cmap-field .cmap-select { width: 100%; max-width: none; height: 42px; font-size: 16px; }
   .cmap-view { position: static; order: 1; align-self: flex-start; margin-top: 10px; }
   .cmap-chart-key, .cmap-chart { order: 2; }
+  .cmap-key-button { height: 36px; }
   .cmap-foot { order: 3; }
   .cmap-lead-line { font-size: 18px; }
   .cmap-lead-line b { font-size: 34px; }

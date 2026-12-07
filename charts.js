@@ -532,6 +532,10 @@ var CMAP_GROUP_LETTERS = 40;
 var CMAP_NARROW_PX = 430;
 var CMAP_GROUP_LETTERS_NARROW = 16;
 var CMAP_VALUES_UP_TO = 30;
+var CMAP_GROUP_SHARE = 0.72;
+var CMAP_GROUP_ROW_PX = 32;
+var CMAP_GROUP_AXIS_PX = 58;
+var CMAP_GROUP_BAR_PX = 44;
 var CMAP_MOVE_MS = 450;
 var CMAP_TAP_MS = 4500;
 var CMAP_TOO_WIDE_PTS = 100;
@@ -563,6 +567,13 @@ var CMAP_WORDS = {
   zoomOut: "Show the whole county",
   chart: "Chart",
   views: { time: "Over time", places: "All places", groups: "By group" },
+  keyOnly: "Show only {name}",
+  keyEvery: "Show all places again",
+  keyAdd: "Add {name} to the chart",
+  keyRemove: "Remove {name} from the chart",
+  groupsBack: "← All groups",
+  groupsEvery: "Show all groups again",
+  noNumber: "No number",
   fiveYears: "Five-year period",
   schoolYears: "School year",
   years: "Year",
@@ -4554,7 +4565,8 @@ var footWords = {
 
 var CMAP_FLAGS = { plain: 0, small: 1, tooFew: 2, atLeast: 3, tooWide: 4 };
 var cmap = { ready: false, measure: null, choice: null, kind: null, kindChoice: null, year: 0, picked: {}, view: "time",
-             filters: [], zoomed: false, said: "", chart: null, drawnLayer: null, touch: false };
+             filters: [], zoomed: false, said: "", chart: null, drawnLayer: null, touch: false,
+             only: null, show: { county: false, state: false }, group: null };
 
 function drawCommunityMap(data) {
   if (!data.map) return;
@@ -4563,12 +4575,15 @@ function drawCommunityMap(data) {
     cmap.outlines = outlines;
     cmap.colors = [1, 2, 3, 4, 5].map(function (i) { return WCA.cssVar("--cmap-" + i); });
     cmap.paleColors = cmap.colors.map(function (color) { return cmapPale(color, CMAP_FADE); });
+    cmap.twoSided = ["down-3", "down-2", "down-1", "up-1", "up-2", "up-3"].map(function (n) { return WCA.cssVar("--cmap-" + n); });
+    cmap.paleTwoSided = cmap.twoSided.map(function (color) { return cmapPale(color, CMAP_FADE); });
     cmap.hues = { places: [1, 2, 3, 4].map(function (i) { return WCA.cssVar("--cmap-place-" + i); }),
-                  county: WCA.cssVar("--cmap-county"), state: WCA.cssVar("--cmap-state"), none: WCA.cssVar("--cmap-none") };
+                  county: WCA.cssVar("--cmap-county"), state: WCA.cssVar("--cmap-state"), none: WCA.cssVar("--cmap-none"),
+                  band: WCA.cssVar("--cmap-band") };
     cmap.measures = {};
     data.map.measures.forEach(function (m) { if (m.shown) cmap.measures[m.id] = m; });
     cmap.kinds = {};
-    data.map.kinds.forEach(function (k) { cmap.kinds[k.id] = k; if (k.shown) cmap.picked[k.id] = []; });
+    data.map.kinds.forEach(function (k) { cmap.kinds[k.id] = k; cmap.picked[k.id] = []; });
     cmapProject();
     cmapBuild();
     cmapChoose(data.map.first.measure, {});
@@ -4619,7 +4634,7 @@ function cmapField(entry, name) {
 }
 function cmapKindsOf(measure) {
   if (measure.countywide) return [];
-  return cmap.map.kinds.filter(function (k) { return k.shown && measure.kinds.indexOf(k.id) >= 0; }).map(function (k) { return k.id; });
+  return cmap.map.kinds.filter(function (k) { return (measure.shown_kinds ? measure.shown_kinds.indexOf(k.id) >= 0 : k.shown) && measure.kinds.indexOf(k.id) >= 0; }).map(function (k) { return k.id; });
 }
 function cmapPicked() {
   if (cmapIsTrend()) return [];
@@ -4662,7 +4677,7 @@ function cmapChoose(measureId, keep) {
   }
   var span = cmapYearSpan(), year = measure.countywide ? -1 : measure.years.indexOf(keep.year);
   cmap.year = year >= 0 ? Math.max(span[0], Math.min(span[1], year)) : span[1];
-  if (cmapViews().indexOf(cmap.view) < 0) cmap.view = "time";
+  if (cmapViews().indexOf(cmap.view) < 0) cmap.view = cmapViews()[0];
 }
 function cmapYearSpan() {
   var m = cmap.measure, first = Infinity, last = -1;
@@ -4681,18 +4696,19 @@ function cmapYearSpan() {
 }
 function cmapViews() {
   if (cmapIsTrend()) return ["time"];
-  return cmapGroups().length ? ["time", "places", "groups"] : ["time", "places"];
+  var views = cmapGroups().length ? ["time", "places", "groups"] : ["time", "places"];
+  return cmap.measure.years.length > 1 ? views : views.slice(1);
 }
 function cmapPick(key) {
   if (cmapIsTrend() || !cmapHas(cmapPlaces(), key)) return;
   var slots = cmap.picked[cmap.kind], at = slots.indexOf(key);
   cmap.said = "";
-  if (at >= 0) slots[at] = null;
+  if (at >= 0) { slots[at] = null; cmap.only = null; }
   else {
     var free = -1;
     for (var i = 0; i < CMAP_MOST_PLACES; i++) if (!slots[i] && free < 0) free = i;
     if (free < 0) cmap.said = CMAP_WORDS.full;
-    else slots[free] = key;
+    else { slots[free] = key; cmap.only = null; }
   }
   cmapShow();
 }
@@ -4703,11 +4719,18 @@ function cmapLinkTo(view) {
   if (view.year) parts.push("year=" + view.year);
   if (view.places && view.places.length) parts.push("place=" + view.places.map(encodeURIComponent).join(","));
   if (view.view && view.view !== "time") parts.push("view=" + view.view);
+  if (view.view === "groups" && view.only) parts.push("only=" + encodeURIComponent(view.only));
+  if (view.view === "groups" && view.show && view.show.length) parts.push("show=" + view.show.join(","));
+  if (view.view === "groups" && view.group) parts.push("group=" + encodeURIComponent(view.group));
   return "#map?" + parts.join("&");
 }
 function cmapWriteLink() {
+  var picked = cmapPicked();
   cmap.link = cmapLinkTo({ measure: cmap.measure.id, choice: cmap.choice, kind: cmapIsTrend() ? null : cmap.kind,
-                           year: cmap.measure.years[cmap.year], places: cmapPicked(), view: cmap.view });
+                           year: cmap.measure.years[cmap.year], places: picked, view: cmap.view,
+                           only: picked.length > 1 && picked.indexOf(cmap.only) >= 0 ? cmap.only : null,
+                           show: picked.length ? ["county", "state"].filter(function (who) { return cmap.show[who]; }) : [],
+                           group: cmapFocus() ? cmap.group : null });
   if (!document.getElementById("map").hidden && location.hash !== cmap.link) history.replaceState(null, "", cmap.link);
 }
 function cmapReadLink() {
@@ -4717,16 +4740,18 @@ function cmapReadLink() {
   query.split("&").forEach(function (pair) { var p = pair.split("="); asked[p[0]] = decodeURIComponent(p[1] || ""); });
   var kind = asked.places, places = asked.place ? asked.place.split(",") : [];
   if (asked["with"]) places.push(asked["with"]);
-  if (kind === "towns" || kind === "villages") {
+  if (kind === "villages" || (kind === "towns" && !(cmapHas(cmap.measures, asked.measure) && cmapKindsOf(cmap.measures[asked.measure]).indexOf("towns") >= 0))) {
     kind = "municipal";
     places = places.map(cmapOldPlace);
   }
   cmapOpen({ measure: asked.measure, choice: asked["for"], kind: kind, year: asked.year, places: places,
-             view: asked.view === "table" ? "places" : asked.view });
+             view: asked.view === "table" ? "places" : asked.view,
+             only: asked.only, show: asked.show ? asked.show.split(",") : [], group: asked.group });
 }
 function cmapOpen(view) {
   cmap.said = "";
-  cmap.kindChoice = view.kind && cmapHas(cmap.kinds, view.kind) && cmap.kinds[view.kind].shown ? view.kind : null;
+  var asked = cmapHas(cmap.measures, view.measure) ? cmap.measures[view.measure] : null;
+  cmap.kindChoice = view.kind && cmapHas(cmap.kinds, view.kind) && (cmap.kinds[view.kind].shown || (asked && cmapKindsOf(asked).indexOf(view.kind) >= 0)) ? view.kind : null;
   cmap.view = view.view || "time";
   cmapChoose(view.measure, { choice: view.choice, kind: view.kind, year: view.year });
   if (!cmapIsTrend() && view.places) {
@@ -4734,6 +4759,10 @@ function cmapOpen(view) {
     view.places.forEach(function (key) { if (key && cmapHas(here, key) && kept.indexOf(key) < 0 && kept.length < CMAP_MOST_PLACES) kept.push(key); });
     cmap.picked[cmap.kind] = kept;
   }
+  cmap.only = !cmapIsTrend() && view.only && (cmap.picked[cmap.kind] || []).indexOf(view.only) >= 0 ? view.only : null;
+  cmap.show = { county: false, state: false };
+  (view.show || []).forEach(function (who) { if (cmapHas(cmap.show, who)) cmap.show[who] = true; });
+  cmap.group = /^(all|\d+-\d+)$/.test(view.group || "") ? view.group : null;
 }
 function cmapOldPlace(key) {
   if (!key || cmapHas(cmapPlaces("municipal"), key)) return key || null;
@@ -4748,7 +4777,8 @@ function cmapNumber(value) {
   var m = cmap.measure;
   if (value === null || value === undefined) return "no number";
   if (m.unit === "$") return "$" + Math.round(value).toLocaleString("en-US");
-  var text = Number(value).toLocaleString("en-US", { minimumFractionDigits: m.decimals, maximumFractionDigits: m.decimals });
+  var text = Number(m.two_sided ? Math.abs(value) : value).toLocaleString("en-US", { minimumFractionDigits: m.decimals, maximumFractionDigits: m.decimals });
+  if (m.two_sided && Number(text.replace(/,/g, "")) !== 0) text = (value > 0 ? "+" : "−") + text;
   return m.unit === "%" ? text + "%" : text;
 }
 function cmapShort(entry) {
@@ -4785,12 +4815,31 @@ function cmapAbout(key, variantId, name) {
   lines.push("<b>" + cmapShort(entry) + "</b>" + (m.per ? " " + plainText(m.per) : "") + (tag ? " · " + tag : ""));
   var range = cmapRangeWords(cmapRange(entry));
   if (range) lines.push(range);
+  if (m.counts_on_hover) lines = lines.concat(cmapCounts(entry, variant));
+  lines = lines.concat(cmapDetails(entry).map(plainText));
   if (flag === CMAP_FLAGS.atLeast) lines.push(m.unit === "$" ? CMAP_WORDS.orMore : CMAP_WORDS.atLeast);
   if (m.over_100 && value > 100) lines.push(plainText(m.over_100));
   if (flag === CMAP_FLAGS.small && m.caution && cmapField(entry, "e") === null) lines.push(plainText(m.caution));
   if (tag) lines.push(plainText(cmap.map.town_area_words[m.town_areas === "town-wide" ? "town-wide" : place.estimate]));
   if (variant && variant.note) lines.push(plainText(variant.note));
   return lines.join("<br>");
+}
+function cmapCounts(entry, variant) {
+  var n = cmapField(entry, "n"), d = cmapField(entry, "d");
+  return variant && variant.counts && n !== null && d !== null ? [plainText(variant.counts.replace("{n}", WCA.fmt.count(n)).replace("{d}", WCA.fmt.count(d)))] : [];
+}
+function cmapDetails(entry) {
+  var out = [];
+  (cmap.measure.details || []).forEach(function (words) {
+    var missing = false;
+    var text = words.replace(/\{(\w+)\}/g, function (all, name) {
+      var value = cmapField(entry, name);
+      if (value === null) missing = true;
+      return value === null ? "" : Number(value).toLocaleString("en-US", { maximumFractionDigits: 1 });
+    });
+    if (!missing) out.push(text);
+  });
+  return out;
 }
 function cmapYearName(i) { return cmap.measure.year_labels[i === undefined ? cmap.year : i]; }
 function cmapYearShort(i) {
@@ -4826,7 +4875,7 @@ function cmapBuild() {
     var button = e.target.closest("button[data-subject]");
     if (!button) return;
     var first = map.measures.filter(function (m) { return m.group === button.getAttribute("data-subject") && m.button && cmap.measures[m.id]; })[0];
-    if (first) { cmap.said = ""; cmapChoose(first.id, {}); cmapShow(); }
+    if (first) { cmap.said = ""; cmap.group = null; cmapChoose(first.id, {}); cmapShow(); }
   });
 
   document.getElementById("cmap-fields").addEventListener("change", function (e) {
@@ -4834,6 +4883,7 @@ function cmapBuild() {
     cmap.said = "";
     if (el.id === "cmap-measure") {
       var parts = value.split("|");
+      cmap.group = null;
       cmapChoose(parts[0], {});
       if (parts.length > 1) cmapSetControl(cmapEntryControl(cmap.measure), Number(parts[1]));
     } else if (el.id === "cmap-add") {
@@ -4845,10 +4895,11 @@ function cmapBuild() {
     else if (el.id === "cmap-series") cmap.choice = value;
     else if (el.id === "cmap-kind") {
       cmap.kindChoice = value;
+      cmap.only = null;
       cmapChoose(cmap.measure.id, { choice: cmap.choice, kind: value, year: cmap.measure.years[cmap.year], filters: cmap.filters });
     } else if (el.id === "cmap-year") cmap.year = Number(value);
     else if (el.id === "cmap-compare") {
-      if (value === "none") { cmap.picked[cmap.kind] = []; cmapShow(); }
+      if (value === "none") { cmap.picked[cmap.kind] = []; cmap.only = null; cmapShow(); }
       else if (value === "zoom") { cmap.zoomed = !cmap.zoomed; cmapShow(); }
       else if (value) cmapPick(value);
       return;
@@ -4857,6 +4908,26 @@ function cmapBuild() {
   });
 
   document.getElementById("cmap-view").addEventListener("change", function (e) { cmap.said = ""; cmap.view = e.target.value; cmapShow(); });
+
+  var chartKey = document.getElementById("cmap-chart-key");
+  hoverTips(chartKey);
+  chartKey.addEventListener("click", function (e) {
+    var button = e.target.closest("button[data-who]");
+    if (!button) return;
+    var who = button.getAttribute("data-who"), focused = document.activeElement === button;
+    if (who === "county" || who === "state") cmap.show[who] = !cmap.show[who];
+    else cmap.only = cmap.only === who ? null : who;
+    WCA.tooltip.hide();
+    cmapGroupsSwitch();
+    Array.prototype.forEach.call(chartKey.querySelectorAll("button[data-who]"), function (again) {
+      if (focused && again.getAttribute("data-who") === who) again.focus({ preventScroll: true });
+    });
+  });
+
+  var chartCanvas = document.getElementById("cmap-chart");
+  chartCanvas.addEventListener("click", function (e) { var item = cmapGroupAtEvent(e); if (item) cmapGroupClick(item); });
+  chartCanvas.addEventListener("mousemove", cmapGroupHover);
+  chartCanvas.addEventListener("mouseleave", function () { if (cmap.groupTip) { cmap.groupTip = false; WCA.tooltip.hide(); } });
 
   var box = document.getElementById("cmap-map");
   hoverTips(box);
@@ -4899,7 +4970,7 @@ function cmapSetControl(control, option) {
   cmap.choice = found.id;
   var span = cmapYearSpan(), at = cmap.measure.years.indexOf(year);
   cmap.year = wasLatest ? span[1] : Math.max(span[0], Math.min(span[1], at));
-  if (cmapViews().indexOf(cmap.view) < 0) cmap.view = "time";
+  if (cmapViews().indexOf(cmap.view) < 0) cmap.view = cmapViews()[0];
 }
 
 function cmapEntries(group) {
@@ -4996,6 +5067,7 @@ function cmapShow() {
   card.classList.toggle("is-trend", cmapIsTrend());
   card.classList.toggle("no-map", cmapIsTrend() && !CMAP_TREND_MAP);
   card.classList.toggle("view-groups", cmap.view === "groups" && !cmapIsTrend());
+  card.classList.toggle("group-focus", !!cmapFocus());
   var said = document.getElementById("cmap-said");
   said.textContent = cmap.said || "";
   said.hidden = !cmap.said;
@@ -5006,6 +5078,7 @@ function cmapShow() {
   cmapMore();
   cmapTable();
   cmapWriteLink();
+  cmapChartKey();
   cmapFit();
   cmapMarks();
   cmapChart();
@@ -5017,7 +5090,13 @@ function cmapFit() {
   var nav = document.querySelector(".chapter-nav");
   var above = body.getBoundingClientRect().top - document.getElementById("cmap-top").getBoundingClientRect().top;
   var room = window.innerHeight - (nav ? nav.offsetHeight : 0) - above - CMAP_FOOT_PX;
-  card.style.setProperty("--cmap-h", Math.round(Math.max(CMAP_HEIGHT.least, Math.min(CMAP_HEIGHT.most, room))) + "px");
+  var height = Math.max(CMAP_HEIGHT.least, Math.min(CMAP_HEIGHT.most, room));
+  var rows = cmap.view === "groups" && !cmapIsTrend() ? cmapGroupRows() : 0;
+  if (rows) {
+    var rest = card.querySelector(".cmap-right").getBoundingClientRect().height - document.getElementById("cmap-chart-box").getBoundingClientRect().height;
+    height = Math.max(height, Math.ceil(rest + rows * CMAP_GROUP_ROW_PX + CMAP_GROUP_AXIS_PX));
+  }
+  card.style.setProperty("--cmap-h", Math.round(height) + "px");
 }
 
 function cmapNote() {
@@ -5101,7 +5180,14 @@ function cmapKeyOf(feature, kind) {
 function cmapColor(value, pale) {
   var steps = cmapVariant().steps, step = 0;
   while (step < steps.length && value >= steps[step]) step++;
-  return (pale ? cmap.paleColors : cmap.colors)[cmapColorIndex(step, steps.length + 1)];
+  return cmapStepColor(step, pale);
+}
+function cmapStepColor(step, pale) {
+  var steps = cmapVariant().steps;
+  if (!cmap.measure.two_sided) return (pale ? cmap.paleColors : cmap.colors)[cmapColorIndex(step, steps.length + 1)];
+  var zero = steps.indexOf(0), arm = cmap.twoSided.length / 2;
+  var at = step <= zero ? arm - 1 - (zero - step) : arm + (step - zero - 1);
+  return (pale ? cmap.paleTwoSided : cmap.twoSided)[Math.max(0, Math.min(cmap.twoSided.length - 1, at))];
 }
 function cmapColorIndex(step, count) {
   var last = cmap.colors.length - 1;
@@ -5225,11 +5311,11 @@ function cmapMarks() {
 function cmapLegend() {
   var legend = document.getElementById("cmap-legend");
   if (cmapIsTrend()) { legend.innerHTML = '<p class="cmap-legend-plain">' + CMAP_WORDS.plainMap + "</p>"; return; }
-  var steps = cmapVariant().steps, html = "", m = cmap.measure, colors = cmapPicked().length ? cmap.paleColors : cmap.colors;
-  function step(value) { return m.unit === "$" ? (value >= 10000 ? compactDollars(value) : "$" + value.toLocaleString("en-US")) : value.toLocaleString("en-US") + (m.unit === "%" ? "%" : ""); }
+  var steps = cmapVariant().steps, html = "", m = cmap.measure, pale = cmapPicked().length > 0;
+  function step(value) { return m.unit === "$" ? (value >= 10000 ? compactDollars(value) : "$" + value.toLocaleString("en-US")) : (m.two_sided && value > 0 ? "+" : "") + value.toLocaleString("en-US").replace("-", "−") + (m.unit === "%" ? "%" : ""); }
   for (var i = 0; i <= steps.length; i++) {
     var label = !steps.length ? "Every place" : i === 0 ? "Under " + step(steps[0]) : i === steps.length ? step(steps[i - 1]) + " or more" : step(steps[i - 1]) + " to " + step(steps[i]);
-    html += '<span class="cmap-key"><i style="background:' + colors[cmapColorIndex(i, steps.length + 1)] + '"></i>' + label + "</span>";
+    html += '<span class="cmap-key"><i style="background:' + cmapStepColor(i, pale) + '"></i>' + label + "</span>";
   }
   var none = Object.keys(cmapPlaces()).some(function (key) { return cmapValue(cmapEntry(key)) === null; }) ||
              !!document.querySelector("#cmap-map .cmap-shape.none:not([data-place])");
@@ -5274,7 +5360,7 @@ function cmapLead() {
     html = head("Westchester County · " + cmapKeep(cmapYearName()));
     if (m.county[cmap.choice] && cmapValue(county) !== null) {
       html += '<p class="cmap-lead-line"><b data-ref="county">' + cmapShort(county) + "</b> " + plainText(variant.sentence) + "</p>";
-      if (variant.counts && n !== null && d !== null) fine.push(plainText(variant.counts.replace("{n}", WCA.fmt.count(n)).replace("{d}", WCA.fmt.count(d))));
+      fine = fine.concat(cmapCounts(county, variant), cmapDetails(county).map(plainText));
     } else {
       html += '<p class="cmap-lead-line plain">' + plainText(variant.title) + "</p>";
       fine.push(CMAP_WORDS.noCounty);
@@ -5290,16 +5376,17 @@ function cmapChart() {
   var made = cmap.view === "places" ? cmapPlacesChart() : cmap.view === "groups" ? cmapGroupsChart() : cmapTimeChart();
   var empty = box.querySelector(".cmap-empty");
   if (empty) empty.remove();
+  cmapGroupsBack(box);
   WCA.tooltip.hide();
   canvas.hidden = !made;
   key.hidden = !made || !made.key;
-  if (made && made.key) WCA.legend(key, made.key);
+  if (made && made.key) cmapGroupsKey(key, made.key);
   if (!made) {
     if (cmap.chart) { cmap.chart.destroy(); cmap.chart = null; }
     box.insertAdjacentHTML("beforeend", '<p class="cmap-empty">' + CMAP_WORDS.noChart + "</p>");
     return;
   }
-  if (cmap.chart && cmap.chartView === cmap.view) {
+  if (cmap.chart && cmap.chartView === cmapChartKind()) {
     cmap.chart.data = made.chart.data;
     cmap.chart.options = made.chart.options;
     moveChart(cmap.chart, CMAP_MOVE_MS);
@@ -5309,7 +5396,9 @@ function cmapChart() {
     if (!STILL) { Chart.defaults.animation = ANIMATION_SETTINGS; made.chart.options.animation = { duration: CMAP_MOVE_MS, easing: "easeOutQuart" }; }
     try { cmap.chart = new Chart(canvas, made.chart); } finally { Chart.defaults.animation = off; }
   }
-  cmap.chartView = cmap.view;
+  cmap.chartView = cmapChartKind();
+  cmap.chartRows = made.rows || null;
+  cmap.chartFocus = made.focus || null;
   describe(canvas, made.words);
 }
 function cmapSettle(chart) {
@@ -5322,6 +5411,7 @@ function cmapSettle(chart) {
 }
 function cmapTick(value) {
   var m = cmap.measure;
+  if (m.two_sided) return (value > 0 ? "+" : value < 0 ? "−" : "") + Math.abs(value) + (m.unit === "%" ? "%" : "");
   return m.unit === "$" ? compactDollars(value) : m.unit === "%" ? value + "%" : compactCount(value);
 }
 function cmapPale(color, share) {
@@ -5532,7 +5622,7 @@ function cmapPlacesChart() {
         onHover: function (event, hit) { event.native.target.style.cursor = hit.length && !rows[hit[0].index].ref ? "pointer" : ""; },
         scales: {
           x: { grid: { display: false }, ticks: { display: false }, title: cmapAxisTitle(count + " " + kind.many + ", lowest to highest") },
-          y: { beginAtZero: true, title: cmapAxisTitle(cmapAxisWords()), ticks: { maxTicksLimit: 6, font: { size: 12 }, callback: cmapTick } },
+          y: { beginAtZero: true, max: m.bars_stop_at_scale ? cmapVariant().scale : undefined, title: cmapAxisTitle(cmapAxisWords()), ticks: { maxTicksLimit: 6, font: { size: 12 }, callback: cmapTick } },
         },
         plugins: {
           cmapBarNames: { on: true },
@@ -5554,9 +5644,9 @@ var cmapBarNames = {
       ctx.font = (row.end ? "400" : "600") + " 12px " + WCA.font;
       var width = ctx.measureText(row.short).width, right = Math.min(area.right, bars[i].x + bars[i].width / 2), left = right - width;
       if (left < area.left) { left = area.left; right = left + width; }
-      var foot = bars[i].y;
-      bars.forEach(function (bar) { if (bar.x + bar.width / 2 > left && bar.x - bar.width / 2 < right && bar.y < foot) foot = bar.y; });
-      var spot = { row: row, x: bars[i].x, y: bars[i].y, left: left, right: right, bottom: foot - 5, top: foot - 5 - tall };
+      var foot = Math.max(area.top, Math.min(bars[i].y, bars[i].base));
+      bars.forEach(function (bar) { var top = Math.max(area.top, Math.min(bar.y, bar.base)); if (bar.x + bar.width / 2 > left && bar.x - bar.width / 2 < right && top < foot) foot = top; });
+      var spot = { row: row, x: bars[i].x, y: Math.max(area.top, Math.min(bars[i].y, bars[i].base)), left: left, right: right, bottom: foot - 5, top: foot - 5 - tall };
       for (var tries = 0; tries < 8; tries++) {
         var hit = placed.filter(function (other) { return spot.left < other.right + 6 && other.left < spot.right + 6 && spot.top < other.bottom + 2 && other.top < spot.bottom + 2; })[0];
         if (!hit) break;
@@ -5605,15 +5695,15 @@ function cmapGroups() {
       if (!found) return;
       var title = option.set || capitalize(control.by);
       if (!sets[title]) { sets[title] = []; order.push(title); }
-      sets[title].push({ id: found.id, name: option.name });
+      sets[title].push({ id: found.id, name: option.name, at: c + "-" + i });
     });
     order.forEach(function (title) { sections.push({ title: title, items: sets[title] }); });
   });
   if (!sections.length) return [];
-  return [{ title: "", items: [{ id: everyone.id, name: "All" }] }].concat(sections);
+  return [{ title: "", items: [{ id: everyone.id, name: "All", at: "all" }] }].concat(sections);
 }
 function cmapGroupsChart() {
-  var m = cmap.measure, items = [];
+  var m = cmap.measure, items = [], focus = cmapFocus();
   cmapGroups().forEach(function (section) {
     if (section.title) items.push({ head: section.title });
     section.items.forEach(function (item) { items.push(item); });
@@ -5622,40 +5712,175 @@ function cmapGroupsChart() {
   cmapLines().forEach(function (line) {
     var entries = items.map(function (item) { return item.head ? null : cmapEntry(line.id, item.id); });
     if (!entries.some(function (entry) { return cmapValue(entry) !== null; })) return;
-    sets.push({ label: line.name, short: line.short, who: line.id, data: entries.map(cmapValue), entries: entries, backgroundColor: line.color,
-                borderRadius: 2, categoryPercentage: 0.9, barPercentage: 0.94 });
+    sets.push({ label: line.name, short: line.short, who: line.id, place: !!line.place, data: entries.map(cmapValue), entries: entries, backgroundColor: line.color,
+                borderRadius: 2, categoryPercentage: CMAP_GROUP_SHARE, barPercentage: 0.95, skipNull: true, maxBarThickness: cmapPairBar });
   });
   if (!sets.length) return null;
-  var few = sets.length * items.filter(function (item) { return !item.head; }).length <= CMAP_VALUES_UP_TO;
+  var on = cmapGroupsOn(sets), top = 0;
+  sets.forEach(function (set) {
+    set.hidden = !on.shown[set.who];
+    set.data.forEach(function (value) { if (value !== null && value > top) top = value; });
+  });
+  if (focus) {
+    var at = -1;
+    items.forEach(function (item, i) { if (item.at === focus.at) at = i; });
+    items = [items[at]];
+    sets.forEach(function (set) {
+      set.data = [set.data[at]]; set.entries = [set.entries[at]]; set.barThickness = cmapFocusBar;
+      set.skipNull = false;
+      delete set.maxBarThickness;
+    });
+  }
+  var showing = sets.filter(function (set) { return !set.hidden; }).length;
+  var few = showing * items.filter(function (item) { return !item.head; }).length <= CMAP_VALUES_UP_TO;
   var narrow = (document.getElementById("cmap-chart-box").clientWidth || 500) < CMAP_NARROW_PX;
   return {
-    words: "Bar chart: " + m.name + " by group, " + cmapYearName() + ". The same numbers are in the table that follows.",
-    key: sets.length > 1 ? sets.map(function (set) { return { label: plainText(set.short), color: set.backgroundColor }; }) : null,
+    words: "Bar chart: " + m.name + (focus ? ", " + focus.name : " by group") + ", " + cmapYearName() + ". The same numbers are in the table that follows.",
+    rows: items, focus: focus,
+    key: sets.length > 1 ? { live: on.places > 0, single: on.places > 1, only: on.only,
+                             entries: sets.map(function (set) { return { who: set.who, name: set.short, color: set.backgroundColor, place: set.place, on: on.shown[set.who] }; }) } : null,
     chart: {
       type: "bar",
       data: { labels: items.map(function (item) { return item.head ? item.head.toUpperCase() : cmapWrap(item.name, narrow ? CMAP_GROUP_LETTERS_NARROW : CMAP_GROUP_LETTERS); }), datasets: sets },
       options: {
         indexAxis: "y",
-        layout: { padding: { top: 2, right: few ? 48 : 10 } },
+        layout: { padding: { top: focus ? 30 : 2, right: focus ? 12 : few ? 48 : 10 } },
         onResize: cmapSettle,
         scales: {
           y: { grid: { display: false },
                ticks: { autoSkip: false, crossAlign: "far",
-                        font: function (context) { return items[context.index] && items[context.index].head ? { size: 10.5, weight: "700" } : { size: 12, weight: "400" }; },
-                        color: function (context) { return items[context.index] && items[context.index].head ? WCA.colors.green : WCA.colors.ink; } } },
-          x: { beginAtZero: true, title: cmapAxisTitle(cmapAxisWords() + ", " + cmapYearName()), ticks: { maxTicksLimit: 6, font: { size: 12 }, callback: cmapTick } },
+                        font: function (context) { return focus ? { size: 15, weight: "700" } : items[context.index] && items[context.index].head ? { size: 10.5, weight: "700" } : { size: 12, weight: "400" }; },
+                        color: function (context) {
+                          var item = items[context.index];
+                          return item && item.head ? WCA.colors.green : !focus && cmapRowEmpty(context.chart, context.index) ? WCA.colors.muted : WCA.colors.ink;
+                        } } },
+          x: { beginAtZero: true, suggestedMax: top, title: cmapAxisTitle(cmapAxisWords() + ", " + cmapYearName()), ticks: { maxTicksLimit: 6, font: { size: 12 }, callback: cmapTick } },
         },
         plugins: {
-          cmapBarValues: { on: few },
+          cmapBarValues: { on: !!focus || few, inside: !!focus },
+          cmapGroupMarks: { rows: focus ? null : items },
           tooltip: { external: function (context) { cmapBarTip(context, function (point) {
             var set = sets[point.datasetIndex], item = items[point.dataIndex];
             return cmapAbout(set.who, item.id, set.label + " · " + item.name);
           }); } },
         },
       },
-      plugins: [cmapBarValues],
+      plugins: [cmapGroupMarks, cmapBarValues],
     },
   };
+}
+function cmapGroupsOn(sets) {
+  var places = sets.filter(function (set) { return set.place; }).map(function (set) { return set.who; });
+  var only = places.length > 1 && places.indexOf(cmap.only) >= 0 ? cmap.only : null, shown = {};
+  sets.forEach(function (set) { shown[set.who] = set.place ? !only || set.who === only : !places.length || !!cmap.show[set.who]; });
+  return { shown: shown, places: places.length, only: only };
+}
+function cmapGroupsKey(box, key) {
+  box.classList.toggle("live", key.live);
+  if (!key.live) {
+    WCA.legend(box, key.entries.map(function (entry) { return { label: plainText(entry.name), color: entry.color }; }));
+    return;
+  }
+  box.textContent = "";
+  key.entries.forEach(function (entry) {
+    var el, name = plainText(entry.name);
+    if (entry.place && !key.single) {
+      el = document.createElement("span");
+      el.className = "legend-item";
+      el.innerHTML = '<span class="swatch" style="background:' + entry.color + '"></span>' + name;
+    } else {
+      var lone = entry.place && key.only === entry.who;
+      el = document.createElement("button");
+      el.type = "button";
+      el.className = "cmap-key-button" + (lone ? " lone" : (entry.place ? key.only : !entry.on) ? " quiet" : "");
+      el.setAttribute("data-who", entry.who);
+      el.setAttribute("aria-pressed", String(entry.place ? lone : entry.on));
+      el.style.setProperty("--hue", entry.color);
+      el.innerHTML = '<span class="swatch" aria-hidden="true"></span>' + name;
+      el.tip = (entry.place ? (lone ? CMAP_WORDS.keyEvery : CMAP_WORDS.keyOnly) : entry.on ? CMAP_WORDS.keyRemove : CMAP_WORDS.keyAdd).replace("{name}", name);
+    }
+    box.appendChild(el);
+  });
+}
+function cmapGroupsSwitch() {
+  var chart = cmap.chart, made = cmap.view === "groups" && !cmapIsTrend() ? cmapGroupsChart() : null;
+  var now = chart ? chart.data.datasets : [], next = made ? made.chart.data.datasets : [];
+  var same = made && chart && cmap.chartView === cmapChartKind() && now.length === next.length &&
+             now.every(function (set, i) { return set.who === next[i].who; });
+  if (!same) { cmapShow(); return; }
+  var options = chart.config.options, values = made.chart.options.plugins.cmapBarValues;
+  now.forEach(function (set, i) { set.hidden = next[i].hidden; });
+  options.layout = made.chart.options.layout;
+  options.plugins.cmapBarValues = { on: false };
+  moveChart(chart, CMAP_MOVE_MS);
+  clearTimeout(cmap.valuesLater);
+  cmap.valuesLater = setTimeout(function () {
+    if (cmap.chart !== chart || chart.config.options !== options) return;
+    options.plugins.cmapBarValues = values;
+    chart.update("none");
+  }, STILL ? 0 : CMAP_MOVE_MS);
+  if (made.key) cmapGroupsKey(document.getElementById("cmap-chart-key"), made.key);
+  cmapWriteLink();
+}
+function cmapFocus() {
+  if (!cmap.group || cmap.view !== "groups" || cmapIsTrend()) return null;
+  var found = null;
+  cmapGroups().forEach(function (section) { section.items.forEach(function (item) { if (item.at === cmap.group) found = item; }); });
+  return found;
+}
+function cmapChartKind() { var focus = cmapFocus(); return focus ? "groups:" + focus.at : cmap.view; }
+function cmapGroupRows() {
+  var rows = 0;
+  cmapGroups().forEach(function (section) { rows += section.items.length + (section.title ? 1 : 0); });
+  return rows;
+}
+function cmapChartKey() {
+  var key = document.getElementById("cmap-chart-key"), made = cmap.view === "groups" && !cmapIsTrend() ? cmapGroupsChart() : null;
+  key.hidden = !made || !made.key;
+  if (made && made.key) cmapGroupsKey(key, made.key);
+}
+function cmapFocusBar(context) {
+  var chart = context.chart, area = chart.chartArea, n = 0;
+  chart.data.datasets.forEach(function (set, i) { if (chart.isDatasetVisible(i)) n++; });
+  if (!area || !n) return CMAP_GROUP_BAR_PX;
+  return Math.max(8, Math.min(CMAP_GROUP_BAR_PX, Math.floor((area.bottom - area.top) * 0.9 / n)));
+}
+function cmapGroupAtEvent(e) {
+  var chart = cmap.chart, rows = cmap.chartRows;
+  if (!chart || !rows || String(cmap.chartView).indexOf("groups") !== 0) return null;
+  var r = chart.canvas.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, area = chart.chartArea;
+  if (!area || y < area.top || y > area.bottom || x > area.right) return null;
+  var item = rows[Math.round(chart.scales.y.getValueForPixel(y))];
+  return item && !item.head ? item : null;
+}
+function cmapGroupClick(item) {
+  cmap.group = cmap.group === item.at ? null : item.at;
+  WCA.tooltip.hide();
+  cmapShow();
+}
+function cmapGroupHover(e) {
+  if (String(cmap.chartView).indexOf("groups") !== 0 || !cmap.chart) return;
+  var chart = cmap.chart, item = cmapGroupAtEvent(e), r = chart.canvas.getBoundingClientRect();
+  chart.canvas.style.cursor = item ? "pointer" : "";
+  if (item && e.clientX - r.left < chart.chartArea.left) {
+    WCA.tooltip.show(cmap.chartFocus ? CMAP_WORDS.groupsEvery : CMAP_WORDS.keyOnly.replace("{name}", plainText(item.name)), e.clientX, e.clientY);
+    cmap.groupTip = true;
+  } else if (cmap.groupTip) { cmap.groupTip = false; WCA.tooltip.hide(); }
+}
+function cmapGroupsBack(box) {
+  var back = box.querySelector(".cmap-groups-back");
+  if (!cmapFocus()) { if (back) back.remove(); return; }
+  if (back) return;
+  back = document.createElement("button");
+  back.type = "button";
+  back.className = "cmap-groups-back";
+  back.textContent = CMAP_WORDS.groupsBack;
+  back.addEventListener("click", function () { cmap.group = null; WCA.tooltip.hide(); cmapShow(); });
+  box.appendChild(back);
+}
+function cmapNoNumber(entry) {
+  var flag = cmapFlag(entry);
+  return flag === CMAP_FLAGS.tooFew ? CMAP_WORDS.tooFew : flag === CMAP_FLAGS.tooWide ? CMAP_WORDS.rangeAll : CMAP_WORDS.none.replace("{year}", cmapYearName());
 }
 function cmapWrap(name, most) {
   var lines = [""];
@@ -5673,7 +5898,9 @@ var cmapBarValues = {
     ctx.save();
     ctx.font = "600 11.5px " + WCA.font; ctx.fillStyle = WCA.colors.ink; ctx.textAlign = "left"; ctx.textBaseline = "middle";
     chart.data.datasets.forEach(function (set, d) {
+      if (!chart.isDatasetVisible(d)) return;
       chart.getDatasetMeta(d).data.forEach(function (bar, i) {
+        if (o.inside) { cmapValueInside(ctx, set, bar, i); return; }
         if (cmapValue(set.entries[i]) === null || bar.height < 10) return;
         ctx.fillText(cmapShort(set.entries[i]), bar.x + 5, bar.y + 0.5);
       });
@@ -5681,6 +5908,52 @@ var cmapBarValues = {
     ctx.restore();
   },
 };
+function cmapPairBar(context) {
+  var chart = context.chart, area = chart.chartArea, n = 0;
+  chart.data.datasets.forEach(function (set, i) { if (chart.isDatasetVisible(i)) n++; });
+  return area && n ? (area.bottom - area.top) / chart.data.labels.length * CMAP_GROUP_SHARE * 0.95 / n : undefined;
+}
+function cmapRowEmpty(chart, i) {
+  return chart.data.datasets.every(function (set, d) { return !chart.isDatasetVisible(d) || set.data[i] === null || set.data[i] === undefined; });
+}
+var cmapGroupMarks = {
+  id: "cmapGroupMarks",
+  beforeDraw: function (chart, args, o) {
+    if (!o || !o.rows || !chart.chartArea) return;
+    var y = chart.scales.y, area = chart.chartArea, ctx = chart.ctx, step = (area.bottom - area.top) / o.rows.length, k = 0;
+    ctx.save();
+    ctx.fillStyle = cmap.hues.band;
+    o.rows.forEach(function (row, i) {
+      if (row.head) { k = 0; return; }
+      if (k++ % 2 === 0) ctx.fillRect(0, Math.round(y.getPixelForValue(i) - step / 2), chart.width, Math.round(step));
+    });
+    ctx.restore();
+  },
+  afterDatasetsDraw: function (chart, args, o) {
+    if (!o || !o.rows) return;
+    var y = chart.scales.y, area = chart.chartArea, ctx = chart.ctx;
+    ctx.save();
+    ctx.font = "400 12px " + WCA.font; ctx.fillStyle = WCA.colors.muted; ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    o.rows.forEach(function (row, i) { if (!row.head && cmapRowEmpty(chart, i)) ctx.fillText(CMAP_WORDS.noNumber, area.left + 8, y.getPixelForValue(i) + 1); });
+    ctx.restore();
+  },
+};
+function cmapValueInside(ctx, set, bar, i) {
+  var entry = set.entries[i];
+  if (cmapValue(entry) === null) {
+    var why = cmapNoNumber(entry), words = set.short + ": " + why.charAt(0).toLowerCase() + why.slice(1);
+    ctx.font = "400 13px " + WCA.font; ctx.textAlign = "left";
+    ctx.fillStyle = SURFACE; ctx.fillRect(bar.base + 3, bar.y - 9, ctx.measureText(words).width + 10, 19);
+    ctx.fillStyle = WCA.colors.muted;
+    ctx.fillText(words, bar.base + 8, bar.y + 1);
+    return;
+  }
+  var text = cmapShort(entry);
+  ctx.font = "700 15px " + WCA.font;
+  var inside = Math.abs(bar.x - bar.base) > ctx.measureText(text).width + 18;
+  ctx.fillStyle = inside ? textOn(set.backgroundColor) : WCA.colors.ink; ctx.textAlign = inside ? "right" : "left";
+  ctx.fillText(text, inside ? bar.x - 9 : bar.x + 6, bar.y + 1);
+}
 
 function cmapTable() {
   var m = cmap.measure, html = "";
@@ -5816,18 +6089,18 @@ function cmapDownloadPicture() {
     if (fine) { ctx.fillStyle = WCA.colors.fine; ctx.font = "400 18px " + WCA.font; y = write(fine.textContent, left, y - 2, wide, 24); }
     ctx.fillStyle = WCA.db.titleRule; ctx.fillRect(left, y - 12, wide, 2);
     y += 6;
-    var keys = document.getElementById("cmap-chart-key");
-    if (!keys.hidden) {
+    var made = cmap.view === "places" ? cmapPlacesChart() : cmap.view === "groups" ? cmapGroupsChart() : cmapTimeChart();
+    if (made && made.key) {
       var kx = left;
       ctx.font = "400 18px " + WCA.font;
-      Array.prototype.forEach.call(keys.querySelectorAll(".legend-item"), function (item) {
-        ctx.fillStyle = item.querySelector(".swatch").style.background; ctx.fillRect(kx, y, 16, 16);
-        ctx.fillStyle = WCA.colors.fine; ctx.fillText(item.textContent, kx + 24, y + 14);
-        kx += 24 + ctx.measureText(item.textContent).width + 26;
+      made.key.entries.forEach(function (entry) {
+        if (!entry.on) return;
+        ctx.fillStyle = entry.color; ctx.fillRect(kx, y, 16, 16);
+        ctx.fillStyle = WCA.colors.fine; ctx.fillText(entry.name, kx + 24, y + 14);
+        kx += 24 + ctx.measureText(entry.name).width + 26;
       });
       y += 30;
     }
-    var made = cmap.view === "places" ? cmapPlacesChart() : cmap.view === "groups" ? cmapGroupsChart() : cmapTimeChart();
     if (made) {
       var holder = document.createElement("div"), drawing = document.createElement("canvas"), larger = 1.3;
       holder.style.cssText = "position:absolute;left:-9999px;top:0;width:" + Math.round(wide / larger) + "px;height:" + Math.round((bottom - y) / larger) + "px";
